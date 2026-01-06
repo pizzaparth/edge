@@ -1,0 +1,39 @@
+{
+  "name": "edge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A research lab for trading strategies that tries to prove them wrong.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "bin": {
+    "edge": "packages/cli/src/main.ts"
+  },
+  "scripts": {
+    "edge": "node packages/cli/src/main.ts",
+    "lab": "npm run build && node packages/cli/src/main.ts lab",
+    "dev": "npm --workspace apps/web run dev",
+    "build": "npm --workspace apps/web run build",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "types": "tsc -p tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run lint && npm run types && npm test",
+    "bench": "node bench/run.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
