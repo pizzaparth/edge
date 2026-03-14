@@ -1,0 +1,15 @@
+strategy "Twelve-month trend"
+because "Markets that rose over the past year tend to keep rising, because investors react slowly to news."
+
+let trend = close / lag(close, 252) - 1
+let risk  = std(returns(close), 63)
+
+signal trend / risk
+
+portfolio {
+  weights proportional
+  volatility 10%
+  max_weight 100%
+  rebalance weekly
+  cost 2bps
+}
