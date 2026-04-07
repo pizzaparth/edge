@@ -1,5 +1,5 @@
 /** Scans for links between variables: pairs, lead and lag, features, and factor premiums. */
-import { type Metrics, measure, sharpe } from '../backtest/metrics.ts';
+import { type Metrics, measure } from '../backtest/metrics.ts';
 import { simulate } from '../backtest/simulate.ts';
 import type { Targets } from '../backtest/targets.ts';
 import { assetReturns, type Panel, selectAssets, series } from '../data/panel.ts';
@@ -280,9 +280,3 @@ export function factorModel(panel: Panel, to = panel.days.length): FactorModel {
   });
   return { components: pca(r), symbols: panel.assets.map((a) => a.symbol), premiums };
 }
-
-/** Sharpe ratio on two halves, to see at a glance whether a pair kept working. */
-export const halves = (r: Float64Array): [number, number] => [
-  sharpe(r.subarray(0, r.length >> 1)),
-  sharpe(r.subarray(r.length >> 1)),
-];
