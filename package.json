@@ -26,7 +26,9 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run types && npm test",
-    "bench": "node bench/run.ts"
+    "bench": "node bench/run.ts",
+    "build:core": "node scripts/build_core.ts",
+    "check:core": "cargo fmt --check && cargo clippy --quiet --all-targets && cargo test --quiet"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

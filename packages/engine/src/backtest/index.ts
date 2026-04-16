@@ -1,7 +1,4 @@
-export { CAPITAL, CostModel } from './costs.ts';
-export { type Backtest, runBacktest } from './engine.ts';
-export { EventQueue } from './events.ts';
-export { Ledger, type Trade } from './ledger.ts';
+export { type Backtest, CAPITAL, runBacktest, type Trade } from './engine.ts';
 export * from './metrics.ts';
 export * from './resample.ts';
 export { type Simulation, simulate } from './simulate.ts';

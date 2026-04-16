@@ -1,4 +1,5 @@
 export * from './backtest/index.ts';
+export { core } from './core/core.ts';
 export * from './data/index.ts';
 export * from './discovery/index.ts';
 export * from './lab/index.ts';

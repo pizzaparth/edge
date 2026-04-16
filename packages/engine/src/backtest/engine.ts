@@ -1,24 +1,25 @@
 /**
  * Event-driven backtest. It trades shares at the prices that were quoted, pays dividends in
- * cash, applies splits, and closes positions in companies that stop trading.
- *
- * Each day runs: corporate actions, open, close, fills, risk check, then the signal. Orders
- * from today's signal can fill tomorrow at the earliest. Orders fill at the open when the data
- * has one, and at the close otherwise.
+ * cash, applies splits, and closes positions in companies that stop trading. The event queue
+ * and the ledger are in `engine.rs`.
  */
+import { core } from '../core/core.ts';
+import { column, delistedDays, specNumbers } from '../core/market.ts';
 import type { Panel } from '../data/panel.ts';
 import type { PortfolioSpec } from '../lang/ast.ts';
-import { CAPITAL, CostModel } from './costs.ts';
-import { EventQueue } from './events.ts';
-import { Ledger, type Trade } from './ledger.ts';
-import { COOL_OFF } from './simulate.ts';
 import type { Targets } from './targets.ts';
 
-interface Order {
+/** Account size in dollars. It only matters for market impact. */
+export const CAPITAL = 1_000_000;
+
+export interface Trade {
+  day: number;
   asset: number;
-  /** Desired position as a share of equity at the time of the fill. */
-  weight: number;
-  placed: number;
+  shares: number;
+  price: number;
+  cost: number;
+  /** Trading days between the decision and the fill. */
+  delay: number;
 }
 
 export interface Backtest {
@@ -39,6 +40,7 @@ export interface Backtest {
   borrowing: number;
   /** Fills that had to wait because no price was quoted. */
   delayed: number;
+  /** Days on which the drawdown limit was hit. */
   stops: number[];
   start: number;
 }
@@ -47,147 +49,75 @@ export function runBacktest(targets: Targets, panel: Panel, spec: PortfolioSpec)
   const assets = panel.assets.length;
   const t = panel.days.length;
   const quoted = panel.raw ?? panel.fields;
-  const close = quoted.close!;
-  const open = quoted.open;
-  const costs = new CostModel(panel, spec);
-  const ledger = new Ledger(assets, CAPITAL);
-  const orders = new Map<number, Order>();
-  const queue = new EventQueue();
+  const c = core();
+  return c.scope((scope) => {
+    const report = c.exports.edge_backtest(
+      scope.copy(targets.weights),
+      scope.copy(targets.rebalance),
+      assets,
+      t,
+      column(quoted.close),
+      column(quoted.open),
+      column(panel.fields.close),
+      column(panel.fields.volume),
+      c.pin(panel.fresh),
+      c.pin(delistedDays(panel)),
+      scope.copy(
+        Float64Array.from(
+          panel.actions.flatMap((a) => [a.asset, a.day, Number(a.kind === 'split'), a.value]),
+        ),
+      ),
+      panel.actions.length,
+      scope.copy(specNumbers(spec)),
+    );
+    const tradeCount = c.exports.edge_report_count(report, 0);
+    const stopCount = c.exports.edge_report_count(report, 1);
+    const length = 4 + 6 * t + assets * t + assets + 6 * tradeCount + stopCount;
+    const at = scope.space(length);
+    c.exports.edge_report_take(report, at, length);
 
-  const equity = new Float64Array(t).fill(CAPITAL);
-  const out = {
-    returns: new Float64Array(t),
-    gross: new Float64Array(t),
-    turnover: new Float64Array(t),
-    grossExposure: new Float64Array(t),
-    netExposure: new Float64Array(t),
-    weights: new Float64Array(assets * t),
-  };
-  const stops: number[] = [];
-  let start = t;
-  let peak = CAPITAL;
-  let resume = -1;
-  let ruined = false;
-  let action = 0;
-  let spentBefore = 0;
-
-  const mark = (prices: Float64Array, d: number) => {
-    for (let a = 0; a < assets; a++) {
-      const p = prices[a * t + d]!;
-      if (p === p) ledger.mark(a, p);
-    }
-  };
-
-  const handlers = {
-    actions(d: number) {
-      spentBefore = ledger.costs + ledger.borrowing;
-      if (spec.borrow) ledger.borrow(spec.borrow / 252);
-      for (; action < panel.actions.length && panel.actions[action]!.day <= d; action++) {
-        const act = panel.actions[action]!;
-        if (act.kind === 'split') ledger.split(act.asset, act.value);
-        else ledger.dividend(act.asset, act.value);
-      }
-      queue.push({ day: d, phase: open ? 'open' : 'close' });
-    },
-    open(d: number) {
-      mark(open!, d);
-      fill(d);
-      queue.push({ day: d, phase: 'close' });
-    },
-    close(d: number) {
-      mark(close, d);
-      queue.push({ day: d, phase: open ? 'risk' : 'fill' });
-    },
-    fill(d: number) {
-      fill(d);
-      queue.push({ day: d, phase: 'risk' });
-    },
-    risk(d: number) {
-      const now = ledger.equity();
-      const before = d ? equity[d - 1]! : CAPITAL;
-      const spent = ledger.costs + ledger.borrowing - spentBefore;
-      equity[d] = now;
-      out.returns[d] = now / before - 1;
-      out.gross[d] = (now + spent) / before - 1;
-      for (let a = 0; a < assets; a++) {
-        const w = ledger.value(a) / now;
-        out.weights[a * t + d] = w;
-        out.grossExposure[d]! += Math.abs(w);
-        out.netExposure[d]! += w;
-      }
-      if (!(now > CAPITAL * 1e-9)) {
-        out.returns[d] = -1;
-        equity.fill(0, d);
-        ruined = true;
-        return;
-      }
-      if (d + 1 < t) queue.push({ day: d + 1, phase: 'actions' });
-      if (spec.maxDrawdown !== null) {
-        if (now > peak) peak = now;
-        if (d >= resume && now < peak * (1 - spec.maxDrawdown)) {
-          resume = d + COOL_OFF;
-          peak = now;
-          stops.push(d);
-          for (let a = 0; a < assets; a++) orders.set(a, { asset: a, weight: 0, placed: d });
-          return;
-        }
-        if (d < resume) {
-          peak = now;
-          return;
-        }
-      }
-      if (targets.rebalance[d]) queue.push({ day: d, phase: 'signal' });
-    },
-    signal(d: number) {
-      for (let a = 0; a < assets; a++) {
-        orders.set(a, { asset: a, weight: targets.weights[a * t + d]!, placed: d });
-      }
-    },
-  };
-
-  function fill(d: number) {
-    const base = ledger.equity();
-    const prices = open ?? close;
-    let traded = 0;
-    for (let a = 0; a < assets; a++) {
-      const i = a * t + d;
-      const gone = panel.assets[a]!.delisted;
-      const dead = gone !== undefined && d > gone;
-      const order = dead ? { asset: a, weight: 0, placed: gone } : orders.get(a);
-      if (!order || (!dead && !panel.fresh[i])) continue;
-      orders.delete(a);
-      const change = order.weight * base - ledger.value(a);
-      if (change === 0 || (order.weight === 0 && ledger.shares[a] === 0)) continue;
-      const price = dead ? ledger.price[a]! : prices[i]!;
-      const cost = Math.abs(change) * costs.share(i, (Math.abs(change) / base) * CAPITAL);
-      traded += Math.abs(change);
-      ledger.trade({
-        day: d,
-        asset: a,
-        // Selling everything must leave exactly nothing behind.
-        shares: order.weight === 0 ? -ledger.shares[a]! : change / price,
-        price,
-        cost,
-        delay: d - order.placed,
-      });
-    }
-    out.turnover[d] = traded / base;
-    if (traded && start === t) start = d;
-  }
-
-  queue.push({ day: 0, phase: 'actions' });
-  for (let e = queue.pop(); e && !ruined; e = queue.pop()) handlers[e.phase](e.day);
-
-  return {
-    ...out,
-    equity: equity.map((v) => v / CAPITAL),
-    trades: ledger.trades,
-    profit: Array.from(ledger.profit, (p) => p / CAPITAL),
-    costs: ledger.costs / CAPITAL,
-    dividends: ledger.dividends / CAPITAL,
-    borrowing: ledger.borrowing / CAPITAL,
-    delayed: ledger.trades.filter((x) => x.delay > 1).length,
-    stops,
-    start,
-  };
+    const all = c.view(at, length);
+    let position = 0;
+    const take = (n: number) => all.slice(position, (position += n));
+    const [start, costs, dividends, borrowing] = take(4) as unknown as [
+      number,
+      number,
+      number,
+      number,
+    ];
+    const [equity, returns, gross, turnover, grossExposure, netExposure] = Array.from(
+      { length: 6 },
+      () => take(t),
+    ) as [Float64Array, Float64Array, Float64Array, Float64Array, Float64Array, Float64Array];
+    const weights = take(assets * t);
+    const profit = Array.from(take(assets), (p) => p / CAPITAL);
+    const trades = Array.from({ length: tradeCount }, (): Trade => {
+      const [day, asset, shares, price, cost, delay] = take(6) as unknown as number[];
+      return {
+        day: day!,
+        asset: asset!,
+        shares: shares!,
+        price: price!,
+        cost: cost!,
+        delay: delay!,
+      };
+    });
+    return {
+      equity,
+      returns,
+      gross,
+      turnover,
+      grossExposure,
+      netExposure,
+      weights,
+      trades,
+      profit,
+      costs: costs / CAPITAL,
+      dividends: dividends / CAPITAL,
+      borrowing: borrowing / CAPITAL,
+      delayed: trades.filter((x) => x.delay > 1).length,
+      stops: Array.from(take(stopCount)),
+      start,
+    };
+  });
 }

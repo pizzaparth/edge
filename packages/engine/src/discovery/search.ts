@@ -153,76 +153,81 @@ export function* search(
     return { expr, trial, fitness: train - PARSIMONY * parts };
   };
 
-  let pool: Member[] = [];
-  let best: Member | null = null;
-  let reported = 0;
-  const report = (generation: number): SearchProgress => {
-    const fresh = trials.slice(reported);
-    reported = trials.length;
-    return { done: trials.length, budget, generation, best: best?.trial ?? null, fresh };
-  };
-  const keep = (m: Member | null) => {
-    if (!m) return;
-    pool.push(m);
-    if (!best || m.fitness > best.fitness) best = m;
-  };
+  try {
+    let pool: Member[] = [];
+    let best: Member | null = null;
+    let reported = 0;
+    const report = (generation: number): SearchProgress => {
+      const fresh = trials.slice(reported);
+      reported = trials.length;
+      return { done: trials.length, budget, generation, best: best?.trial ?? null, fresh };
+    };
+    const keep = (m: Member | null) => {
+      if (!m) return;
+      pool.push(m);
+      if (!best || m.fitness > best.fitness) best = m;
+    };
 
-  for (const f of chosen)
-    for (const s of f.seeds) if (trials.length < budget) keep(attempt(parseSeed(s), f.key, [], 0));
-  yield report(0);
-  for (
-    let misses = 0;
-    pool.length < population && trials.length < budget && misses < 4000;
-    misses++
-  ) {
-    const f = rng.pick(chosen);
-    const start = rng.chance(0.6)
-      ? grammar.mutate(parseSeed(rng.pick(f.seeds)))
-      : grammar.grow('number', 3);
-    keep(attempt(start, f.key, [], 0));
-    if (trials.length - reported >= 10) yield report(0);
-  }
-
-  const pickParent = () => {
-    let winner = rng.pick(pool);
-    for (let i = 0; i < 3; i++) {
-      const rival = rng.pick(pool);
-      if (rival.fitness > winner.fitness) winner = rival;
-    }
-    return winner;
-  };
-  let idle = 0;
-  for (let generation = 1; trials.length < budget && idle < 8 && pool.length; generation++) {
-    const before = trials.length;
-    const parents = pool;
+    for (const f of chosen)
+      for (const s of f.seeds)
+        if (trials.length < budget) keep(attempt(parseSeed(s), f.key, [], 0));
+    yield report(0);
     for (
-      let i = 0;
-      i < population * 3 && trials.length < budget && pool.length < parents.length + population;
-      i++
+      let misses = 0;
+      pool.length < population && trials.length < budget && misses < 4000;
+      misses++
     ) {
-      const a = pickParent();
-      const roll = rng.uniform();
-      if (roll < 0.45) {
-        const b = pickParent();
-        keep(
-          attempt(
-            grammar.cross(a.expr, b.expr),
-            a.trial.family,
-            [a.trial.id, b.trial.id],
-            generation,
-          ),
-        );
-      } else if (roll < 0.93) {
-        keep(attempt(grammar.mutate(a.expr), a.trial.family, [a.trial.id], generation));
-      } else {
-        // New blood stops the population from collapsing onto one idea.
-        keep(attempt(grammar.grow('number', 3), rng.pick(chosen).key, [], generation));
-      }
-      if (trials.length - reported >= 10) yield report(generation);
+      const f = rng.pick(chosen);
+      const start = rng.chance(0.6)
+        ? grammar.mutate(parseSeed(rng.pick(f.seeds)))
+        : grammar.grow('number', 3);
+      keep(attempt(start, f.key, [], 0));
+      if (trials.length - reported >= 10) yield report(0);
     }
-    pool = survivors(pool, population);
-    idle = trials.length === before ? idle + 1 : 0;
-    yield report(generation);
+
+    const pickParent = () => {
+      let winner = rng.pick(pool);
+      for (let i = 0; i < 3; i++) {
+        const rival = rng.pick(pool);
+        if (rival.fitness > winner.fitness) winner = rival;
+      }
+      return winner;
+    };
+    let idle = 0;
+    for (let generation = 1; trials.length < budget && idle < 8 && pool.length; generation++) {
+      const before = trials.length;
+      const parents = pool;
+      for (
+        let i = 0;
+        i < population * 3 && trials.length < budget && pool.length < parents.length + population;
+        i++
+      ) {
+        const a = pickParent();
+        const roll = rng.uniform();
+        if (roll < 0.45) {
+          const b = pickParent();
+          keep(
+            attempt(
+              grammar.cross(a.expr, b.expr),
+              a.trial.family,
+              [a.trial.id, b.trial.id],
+              generation,
+            ),
+          );
+        } else if (roll < 0.93) {
+          keep(attempt(grammar.mutate(a.expr), a.trial.family, [a.trial.id], generation));
+        } else {
+          // New blood stops the population from collapsing onto one idea.
+          keep(attempt(grammar.grow('number', 3), rng.pick(chosen).key, [], generation));
+        }
+        if (trials.length - reported >= 10) yield report(generation);
+      }
+      pool = survivors(pool, population);
+      idle = trials.length === before ? idle + 1 : 0;
+      yield report(generation);
+    }
+  } finally {
+    cache.dispose();
   }
 
   return {

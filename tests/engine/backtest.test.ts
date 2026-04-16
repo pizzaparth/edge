@@ -101,16 +101,6 @@ describe('accounting', () => {
     expect(r.equity[2]).toBeCloseTo(equity - 0.01 * (1.1 - equity), 12);
     expect(r.trades[0]).toMatchObject({ day: 1, shares: 10_000, price: 100, cost: 10_000 });
   });
-  it('applies splits to shares and pays dividends in cash', () => {
-    const l = new b.Ledger(1, 1000);
-    l.mark(0, 100);
-    l.trade({ day: 0, asset: 0, shares: 10, price: 100, cost: 0, delay: 1 });
-    l.split(0, 4);
-    expect(l.shares[0]).toBe(40);
-    expect(l.equity()).toBe(1000);
-    l.dividend(0, 0.5);
-    expect(l.cash).toBe(20);
-  });
 });
 
 describe('orders', () => {
@@ -161,16 +151,6 @@ describe('orders', () => {
     expect(r.stops.length).toBeGreaterThan(0);
     expect(r.grossExposure[r.stops[0]! + 3]).toBe(0);
   });
-});
-
-it('events run in time order, then phase order, then arrival order', () => {
-  const q = new b.EventQueue();
-  const phases = ['signal', 'fill', 'open', 'actions', 'close', 'risk'] as const;
-  for (const day of [3, 1, 2]) for (const phase of phases) q.push({ day, phase });
-  const seen: string[] = [];
-  for (let e = q.pop(); e; e = q.pop()) seen.push(`${e.day}${e.phase}`);
-  expect(seen.slice(0, 6)).toEqual(['1actions', '1open', '1close', '1fill', '1risk', '1signal']);
-  expect(seen).toHaveLength(18);
 });
 
 describe('metrics', () => {

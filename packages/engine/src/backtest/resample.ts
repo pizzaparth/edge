@@ -1,7 +1,7 @@
 /** Splitting and resampling: walk-forward, purged cross-validation, and Monte Carlo. */
-import { Random } from '../math/random.ts';
+import { core } from '../core/core.ts';
 import { sortedQuantile } from '../math/stats.ts';
-import { drawdowns, sharpe } from './metrics.ts';
+import { sharpe } from './metrics.ts';
 
 export interface Fold {
   trainFrom: number;
@@ -113,20 +113,6 @@ export function combinations(n: number, k: number): number[][] {
   return out;
 }
 
-/**
- * Row numbers for one stationary bootstrap sample (Politis and Romano). Blocks of random length
- * keep the short-term dependence that shuffling single days would destroy.
- */
-export function bootstrapIndex(n: number, block: number, rng: Random, out = new Int32Array(n)) {
-  const jump = 1 / block;
-  let i = rng.int(n);
-  for (let k = 0; k < n; k++) {
-    out[k] = i;
-    i = rng.uniform() < jump ? rng.int(n) : i + 1 === n ? 0 : i + 1;
-  }
-  return out;
-}
-
 export interface MonteCarlo {
   paths: number;
   sharpe: { low: number; middle: number; high: number; belowZero: number };
@@ -136,39 +122,30 @@ export interface MonteCarlo {
   fan: { step: number; p5: number[]; p25: number[]; p50: number[]; p75: number[]; p95: number[] };
 }
 
-/** Replay the strategy's own returns in a different order, many times. */
+/**
+ * Replay the strategy's own returns in a different order, many times. Uses the stationary
+ * bootstrap, whose random blocks keep short-term dependence.
+ */
 export function monteCarlo(
   returns: ArrayLike<number>,
   options: { paths?: number; block?: number; seed?: number; points?: number } = {},
 ): MonteCarlo {
   const { paths = 1000, block = 21, seed = 1, points = 60 } = options;
   const n = returns.length;
-  const rng = new Random(seed);
-  const index = new Int32Array(n);
-  const sample = new Float64Array(n);
   const step = Math.max(1, Math.floor(n / points));
-  const marks = Math.floor(n / step);
-  const levels = Array.from({ length: marks + 1 }, () => new Float64Array(paths).fill(1));
-  const ratios = new Float64Array(paths);
-  const falls = new Float64Array(paths);
-  let losing = 0;
-  for (let p = 0; p < paths; p++) {
-    bootstrapIndex(n, block, rng, index);
-    let equity = 1;
-    for (let i = 0; i < n; i++) {
-      sample[i] = returns[index[i]!]!;
-      equity *= 1 + sample[i]!;
-      if ((i + 1) % step === 0 && (i + 1) / step <= marks) levels[(i + 1) / step]![p] = equity;
-    }
-    ratios[p] = sharpe(sample);
-    let deepest = 0;
-    for (const v of drawdowns(sample)) if (v < deepest) deepest = v;
-    falls[p] = deepest;
-    if (equity < 1) losing++;
-  }
-  ratios.sort();
-  falls.sort();
-  for (const l of levels) l.sort();
+  const marks = Math.floor(n / step) + 1;
+  const c = core();
+  const all = c.scope((scope) => {
+    const out = scope.space(paths * (2 + marks));
+    const data = scope.copy(Float64Array.from(returns));
+    c.exports.edge_monte_carlo(data, n, paths, block, seed, step, marks, out);
+    return c.view(out, paths * (2 + marks)).slice();
+  });
+  const ratios = all.slice(0, paths).sort();
+  const falls = all.slice(paths, 2 * paths).sort();
+  const levels = Array.from({ length: marks }, (_, m) =>
+    all.slice(paths * (2 + m), paths * (3 + m)).sort(),
+  );
   const band = (q: number) => levels.map((l) => sortedQuantile(l, q));
   return {
     paths,
@@ -179,7 +156,7 @@ export function monteCarlo(
       belowZero: ratios.filter((r) => r <= 0).length / paths,
     },
     maxDrawdown: { typical: sortedQuantile(falls, 0.5), bad: sortedQuantile(falls, 0.05) },
-    loss: losing / paths,
+    loss: levels.at(-1)!.filter((v) => v < 1).length / paths,
     fan: {
       step,
       p5: band(0.05),

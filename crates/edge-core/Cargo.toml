@@ -1,0 +1,15 @@
+[package]
+name = "edge-core"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+description = "Numeric core of Edge: kernels, simulators, and resampling tests."
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+needless_range_loop = "allow"
+too_many_arguments = "allow"

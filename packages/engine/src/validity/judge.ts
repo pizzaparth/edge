@@ -5,7 +5,6 @@ import { simulate } from '../backtest/simulate.ts';
 import { buildTargets } from '../backtest/targets.ts';
 import { fromDay, type Panel } from '../data/panel.ts';
 import { inspect } from '../data/quality.ts';
-import { ResultCache } from '../lang/interpret.ts';
 import { evaluate, type Program, universeOf } from '../lang/program.ts';
 import { buildFactors, type Exposure, factorExposure } from '../portfolio/factors.ts';
 import { detectLeak } from './leakage.ts';
@@ -78,7 +77,6 @@ export function judge(program: Program, dataset: Panel, options: JudgeOptions = 
   const end = panel.days.length;
   const locked = options.locked ?? lockedStart(panel);
   const spec = program.portfolio;
-  const cache = new ResultCache(64);
   const signalOf = (p: Panel) => evaluate(program, p);
   const signal = signalOf(panel);
   const targets = buildTargets(signal, panel, spec);
@@ -206,7 +204,7 @@ export function judge(program: Program, dataset: Panel, options: JudgeOptions = 
     core: false,
   });
 
-  const near = quick ? [] : sensitivity(program.ast, panel, locked, cache);
+  const near = quick ? [] : sensitivity(program.ast, panel, locked);
   if (near.length) {
     const sorted = near.map((n) => n.sharpe).sort((a, b) => a - b);
     const middle = sorted[sorted.length >> 1]!;

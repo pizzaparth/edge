@@ -4,6 +4,7 @@
  * The builder folds constants and simplifies as it goes. It also reuses a node when the same
  * operation is asked for twice, which removes common subexpressions without a separate pass.
  */
+import { core } from '../core/core.ts';
 
 /** Operations that need only one day of one asset, or a fixed number of days before it. */
 export type PointOp =
@@ -69,23 +70,24 @@ export const isKernel = (op: Op): op is WindowOp | CrossOp =>
 const COMMUTATIVE = new Set<Op>(['add', 'mul', 'min', 'max', 'eq', 'ne', 'and', 'or']);
 
 /**
- * The meaning of each pointwise operation. A missing input gives a missing result, except that
- * `if` ignores the branch it does not take.
+ * Pointwise operations on single numbers, used to fold constants. They follow the same rules as
+ * the Rust core: a missing input gives a missing result, except that `if` ignores the branch it
+ * does not take. The core supplies the functions that machines may round differently.
  */
 export const POINT: Record<string, (a: number, b: number, c: number) => number> = {
   add: (a, b) => a + b,
   sub: (a, b) => a - b,
   mul: (a, b) => a * b,
   div: (a, b) => (b === 0 ? Number.NaN : a / b),
-  pow: (a, b) => (a !== a || b !== b ? Number.NaN : a ** b),
+  pow: (a, b) => core().exports.edge_pow(a, b),
   min: (a, b) => Math.min(a, b),
   max: (a, b) => Math.max(a, b),
   neg: (a) => -a,
   abs: (a) => Math.abs(a),
   sqrt: (a) => Math.sqrt(a),
-  log: (a) => (a > 0 ? Math.log(a) : Number.NaN),
-  exp: (a) => Math.exp(a),
-  tanh: (a) => Math.tanh(a),
+  log: (a) => core().exports.edge_log(a),
+  exp: (a) => core().exports.edge_exp(a),
+  tanh: (a) => core().exports.edge_tanh(a),
   sign: (a) => (a > 0 ? 1 : a < 0 ? -1 : a),
   lt: (a, b) => (a !== a || b !== b ? Number.NaN : a < b ? 1 : 0),
   le: (a, b) => (a !== a || b !== b ? Number.NaN : a <= b ? 1 : 0),

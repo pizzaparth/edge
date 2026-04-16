@@ -1,0 +1,167 @@
+{
+  "note": "Best of 150 searched strategies on simulated markets of 40 stocks over 10 years.",
+  "rows": [
+    {
+      "strength": 0,
+      "markets": 400,
+      "survives": {
+        "share": 0,
+        "range": [
+          0,
+          0.0095
+        ]
+      },
+      "inconclusive": {
+        "share": 0.0225,
+        "range": [
+          0.0119,
+          0.0422
+        ]
+      },
+      "naive": {
+        "share": 0.725,
+        "range": [
+          0.6793,
+          0.7665
+        ]
+      },
+      "sharpe": 0.774,
+      "later": 0.22
+    },
+    {
+      "strength": 0.01,
+      "markets": 80,
+      "survives": {
+        "share": 0,
+        "range": [
+          0,
+          0.0458
+        ]
+      },
+      "inconclusive": {
+        "share": 0.0375,
+        "range": [
+          0.0128,
+          0.1045
+        ]
+      },
+      "naive": {
+        "share": 0.775,
+        "range": [
+          0.6721,
+          0.8527
+        ]
+      },
+      "sharpe": 0.841,
+      "later": 0.35
+    },
+    {
+      "strength": 0.02,
+      "markets": 80,
+      "survives": {
+        "share": 0.0875,
+        "range": [
+          0.043,
+          0.1698
+        ]
+      },
+      "inconclusive": {
+        "share": 0.2375,
+        "range": [
+          0.1576,
+          0.3414
+        ]
+      },
+      "naive": {
+        "share": 0.8625,
+        "range": [
+          0.7703,
+          0.9215
+        ]
+      },
+      "sharpe": 1.148,
+      "later": 0.756
+    },
+    {
+      "strength": 0.03,
+      "markets": 80,
+      "survives": {
+        "share": 0.45,
+        "range": [
+          0.3458,
+          0.5588
+        ]
+      },
+      "inconclusive": {
+        "share": 0.15,
+        "range": [
+          0.0879,
+          0.2441
+        ]
+      },
+      "naive": {
+        "share": 0.9875,
+        "range": [
+          0.9325,
+          0.9978
+        ]
+      },
+      "sharpe": 1.747,
+      "later": 1.447
+    },
+    {
+      "strength": 0.04,
+      "markets": 80,
+      "survives": {
+        "share": 0.6125,
+        "range": [
+          0.5029,
+          0.7118
+        ]
+      },
+      "inconclusive": {
+        "share": 0.2375,
+        "range": [
+          0.1576,
+          0.3414
+        ]
+      },
+      "naive": {
+        "share": 1,
+        "range": [
+          0.9542,
+          1
+        ]
+      },
+      "sharpe": 2.488,
+      "later": 2.161
+    },
+    {
+      "strength": 0.06,
+      "markets": 80,
+      "survives": {
+        "share": 0.9875,
+        "range": [
+          0.9325,
+          0.9978
+        ]
+      },
+      "inconclusive": {
+        "share": 0.0125,
+        "range": [
+          0.0022,
+          0.0675
+        ]
+      },
+      "naive": {
+        "share": 1,
+        "range": [
+          0.9542,
+          1
+        ]
+      },
+      "sharpe": 4.192,
+      "later": 3.863
+    }
+  ]
+}

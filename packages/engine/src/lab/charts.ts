@@ -51,7 +51,7 @@ export function lineChart(
   const grid = ticks(lo, hi)
     .map(
       (v) =>
-        `<line class="grid" x1="${M.left}" x2="${W - M.right}" y1="${y(v)}" y2="${y(v)}"/><text x="${M.left - 8}" y="${y(v) + 4}" text-anchor="end">${escape(o.format(v))}</text>`,
+        `<line class="grid" x1="${M.left}" x2="${W - M.right}" y1="${y(v)}" y2="${y(v)}"/><text x="${M.left - 8}" y="${y(v) + 4}" text-anchor="end">${escapeHtml(o.format(v))}</text>`,
     )
     .join('');
   const labels = [0, 0.25, 0.5, 0.75, 1]
@@ -63,12 +63,12 @@ export function lineChart(
     .join('');
   const mark =
     o.mark !== undefined && o.mark > 0 && o.mark < n
-      ? `<rect class="locked" x="${x(o.mark)}" y="${M.top}" width="${x(n - 1) - x(o.mark)}" height="${H - M.top - M.bottom}"/><text x="${x(o.mark) + 6}" y="${M.top + 14}">${escape(o.markLabel ?? '')}</text>`
+      ? `<rect class="locked" x="${x(o.mark)}" y="${M.top}" width="${x(n - 1) - x(o.mark)}" height="${H - M.top - M.bottom}"/><text x="${x(o.mark) + 6}" y="${M.top + 14}">${escapeHtml(o.markLabel ?? '')}</text>`
       : '';
   const fill = o.area
     ? `<path class="area" d="${path}L${x(n - 1)} ${y(0)}L${x(0)} ${y(0)}Z"/>`
     : '';
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escape(o.label)}">${mark}${grid}${labels}${fill}<path class="line${o.area ? ' down' : ''}" d="${path}"/></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(o.label)}">${mark}${grid}${labels}${fill}<path class="line${o.area ? ' down' : ''}" d="${path}"/></svg>`;
 }
 
 export function barChart(
@@ -88,8 +88,8 @@ export function barChart(
       const a = Math.min(x(0), x(r.value));
       const w = Math.max(1, Math.abs(x(r.value) - x(0)));
       const end = r.value >= 0 ? x(r.value) + 6 : x(0) + 6;
-      return `<text x="${left - 10}" y="${y + 13}" text-anchor="end">${escape(r.name)}</text><rect class="bar${r.value < 0 ? ' down' : ''}" x="${a.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="16" rx="2"/><text x="${end.toFixed(1)}" y="${y + 13}">${escape(o.format(r.value))}</text>`;
+      return `<text x="${left - 10}" y="${y + 13}" text-anchor="end">${escapeHtml(r.name)}</text><rect class="bar${r.value < 0 ? ' down' : ''}" x="${a.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="16" rx="2"/><text x="${end.toFixed(1)}" y="${y + 13}">${escapeHtml(o.format(r.value))}</text>`;
     })
     .join('');
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escape(o.label)}"><line class="grid" x1="${x(0)}" x2="${x(0)}" y1="0" y2="${H}"/>${bars}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(o.label)}"><line class="grid" x1="${x(0)}" x2="${x(0)}" y1="0" y2="${H}"/>${bars}</svg>`;
 }

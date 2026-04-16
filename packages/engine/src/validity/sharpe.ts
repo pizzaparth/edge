@@ -1,6 +1,8 @@
 /** How sure can we be about a Sharpe ratio? Ratios here are per day unless noted. */
+import { core } from '../core/core.ts';
 import { normalCdf, normalInv } from '../math/special.ts';
 import { moments } from '../math/stats.ts';
+import { flatten } from './overfit.ts';
 
 const EULER = 0.5772156649015329;
 
@@ -77,23 +79,11 @@ export function minimumTrackRecord(returns: ArrayLike<number>, confidence = 0.95
 export function effectiveTrials(series: ArrayLike<number>[], total = series.length): number {
   const k = series.length;
   if (k < 2) return total;
-  let sum = 0;
-  let count = 0;
   const step = Math.max(1, Math.floor((k * (k - 1)) / 2 / 3000));
-  let c = 0;
-  const z = series.map((s) => {
-    const m = moments(s);
-    return Float64Array.from(s, (v) => (m.std > 1e-12 ? (v - m.mean) / m.std : 0));
-  });
-  for (let i = 0; i < k; i++) {
-    for (let j = i + 1; j < k; j++) {
-      if (c++ % step) continue;
-      let r = 0;
-      for (let t = 0; t < z[i]!.length; t++) r += z[i]![t]! * z[j]![t]!;
-      sum += r / (z[i]!.length - 1);
-      count++;
-    }
-  }
-  const average = Math.max(0, sum / count);
-  return Math.max(1, average + (1 - average) * total);
+  const c = core();
+  const average = c.scope((scope) =>
+    c.exports.edge_average_correlation(scope.copy(flatten(series)), k, series[0]!.length, step),
+  );
+  const shared = Math.max(0, average);
+  return Math.max(1, shared + (1 - shared) * total);
 }

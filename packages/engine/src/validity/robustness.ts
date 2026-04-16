@@ -4,7 +4,7 @@ import { simulate } from '../backtest/simulate.ts';
 import { buildTargets, dailyReturns } from '../backtest/targets.ts';
 import { fromDay, type Panel } from '../data/panel.ts';
 import type { Expr, PortfolioSpec, StrategyAst } from '../lang/ast.ts';
-import type { ResultCache } from '../lang/interpret.ts';
+import { ResultCache } from '../lang/interpret.ts';
 import { compileAst, evaluate } from '../lang/program.ts';
 import { Random } from '../math/random.ts';
 import { quantile } from '../math/stats.ts';
@@ -135,19 +135,19 @@ function children(e: Expr): Expr[] {
   return e.kind === 'call' ? e.args : [];
 }
 
-export function sensitivity(
-  ast: StrategyAst,
-  panel: Panel,
-  to: number,
-  cache?: ResultCache,
-): Neighbour[] {
-  return neighbours(ast).flatMap(({ change, ast: next }) => {
-    const program = compileAst(next, panel.units);
-    if (!program) return [];
-    const signal = evaluate(program, panel, { backend: 'interpreter', ...(cache && { cache }) });
-    const s = simulate(buildTargets(signal, panel, next.portfolio), panel, next.portfolio);
-    return [{ change, sharpe: s.start < to ? sharpe(s.returns.subarray(s.start, to)) : 0 }];
-  });
+export function sensitivity(ast: StrategyAst, panel: Panel, to: number): Neighbour[] {
+  const cache = new ResultCache(32);
+  try {
+    return neighbours(ast).flatMap(({ change, ast: next }) => {
+      const program = compileAst(next, panel.units);
+      if (!program) return [];
+      const signal = evaluate(program, panel, { backend: 'interpreter', cache });
+      const s = simulate(buildTargets(signal, panel, next.portfolio), panel, next.portfolio);
+      return [{ change, sharpe: s.start < to ? sharpe(s.returns.subarray(s.start, to)) : 0 }];
+    });
+  } finally {
+    cache.dispose();
+  }
 }
 
 /**

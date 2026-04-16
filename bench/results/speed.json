@@ -1,0 +1,65 @@
+{
+  "machine": "Apple M5",
+  "node": "v26.8.1",
+  "panel": {
+    "assets": 20,
+    "days": 7165
+  },
+  "milliseconds": {
+    "kernels": [
+      {
+        "name": "ts_mean",
+        "typescript": 1.002,
+        "rust": 0.164
+      },
+      {
+        "name": "ts_std",
+        "typescript": 2.408,
+        "rust": 0.41
+      },
+      {
+        "name": "ts_rank",
+        "typescript": 12.924,
+        "rust": 9.23
+      },
+      {
+        "name": "ts_corr",
+        "typescript": 2.976,
+        "rust": 0.475
+      }
+    ],
+    "simulators": [
+      {
+        "name": "Position sizing",
+        "typescript": 2.13,
+        "rust": 0.438
+      },
+      {
+        "name": "Fast simulator",
+        "typescript": 0.799,
+        "rust": 0.37
+      }
+    ],
+    "backends": {
+      "assets": 300,
+      "days": 3023,
+      "rows": [
+        {
+          "name": "Mostly arithmetic",
+          "fused": 2.217,
+          "stepwise": 3.787
+        },
+        {
+          "name": "Mostly windows",
+          "fused": 81.162,
+          "stepwise": 81.428
+        }
+      ]
+    },
+    "eventBacktest": 3.007
+  },
+  "search": {
+    "strategies": 1000,
+    "seconds": 2.05
+  }
+}

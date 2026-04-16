@@ -3,16 +3,18 @@
  *
  * The graph is cut into stages. Every pointwise operation and lag in a stage runs inside one
  * loop, so "close / lag(close, 252) - 1" reads memory once per day and never stores its
- * intermediate results. Window and cross-asset kernels run between the loops, on the same
- * memory. The module is written byte by byte; there is no toolchain behind it.
+ * intermediate results. Between the loops, the program calls the window kernels of the Rust
+ * core. Both work on the memory of the core, so nothing crosses into JavaScript until the
+ * signal is finished. The module is written byte by byte; there is no toolchain behind it.
  */
+import { core } from '../core/core.ts';
 import type { Panel } from '../data/panel.ts';
 import { isKernel, type Node } from './ir.ts';
-import { CROSS, WINDOW } from './kernels.ts';
+import { KERNELS } from './kernels.ts';
 
 const I32 = 0x7f;
 const F64 = 0x7c;
-const IMPORTS = ['log', 'exp', 'tanh', 'pow'] as const;
+const IMPORTS = ['log', 'exp', 'tanh', 'pow', 'kernel'] as const;
 
 const op = {
   block: [0x02, 0x40],
@@ -76,6 +78,7 @@ function signed(value: number): number[] {
 const float = (value: number) => [...new Uint8Array(new Float64Array([value]).buffer)];
 const text = (s: string) => [...unsigned(s.length), ...new TextEncoder().encode(s)];
 const vector = (items: number[][]) => [...unsigned(items.length), ...items.flat()];
+const sized = (body: number[]) => [...unsigned(body.length), ...body];
 const section = (id: number, body: number[]) => [id, ...unsigned(body.length), ...body];
 
 interface Plan {
@@ -146,7 +149,7 @@ export function compileWasm(nodes: Node[], output: number, assets: number, t: nu
   // Lags read before the current address. Leading space keeps every offset positive.
   const pad = 8 * Math.max(0, ...nodes.map((n) => (n.op === 'lag' ? n.n! : 0)));
   const base = (id: number) => pad + slot[id]! * size * 8;
-  const pages = Math.ceil((pad + slots * size * 8) / 65536) + 1;
+  const total = pad + slots * size * 8;
 
   let fused = 0;
   const bodies: number[][] = [];
@@ -167,7 +170,8 @@ export function compileWasm(nodes: Node[], output: number, assets: number, t: nu
   }
 
   function loop(work: number[]): number[] {
-    // Locals: 0 = day, 1 = address, 2 = end of asset, 3 = end of data, then one f64 per value.
+    // Input 0 is the start of the block. Locals: 1 = day, 2 = address, 3 = end of asset,
+    // 4 = end of data, then one f64 per value.
     const local = new Map<number, number>();
     const loads = new Set<number>();
     for (const i of work) {
@@ -175,72 +179,56 @@ export function compileWasm(nodes: Node[], output: number, assets: number, t: nu
         if (nodes[a]!.op !== 'const' && nodes[i]!.op !== 'lag' && !work.includes(a)) loads.add(a);
       }
     }
-    for (const i of [...loads, ...work]) local.set(i, 4 + local.size);
+    for (const i of [...loads, ...work]) local.set(i, 5 + local.size);
     const code: number[] = [];
     const get = (id: number) => {
       if (nodes[id]!.op === 'const') return [op.f64, ...float(nodes[id]!.value!)];
       return [op.get, ...unsigned(local.get(id)!)];
     };
-    const load = (offset: number) => [op.get, 1, op.load, 3, ...unsigned(offset)];
+    const load = (offset: number) => [op.get, 2, op.load, 3, ...unsigned(offset)];
     for (const i of loads) code.push(...load(base(i)), op.set, ...unsigned(local.get(i)!));
     for (const i of work) {
       code.push(...emit(nodes[i]!, get, load), op.set, ...unsigned(local.get(i)!));
       if (slot[i]! >= 0) {
-        code.push(op.get, 1, op.get, ...unsigned(local.get(i)!), op.store, 3, ...unsigned(base(i)));
+        code.push(op.get, 2, op.get, ...unsigned(local.get(i)!), op.store, 3, ...unsigned(base(i)));
       }
     }
+    // biome-ignore format: one instruction group per line
     const body = [
-      op.i32,
-      ...signed(size * 8),
-      op.set,
-      3,
+      op.get, 0, op.set, 2,
+      op.get, 0, op.i32, ...signed(size * 8), op.i32Add, op.set, 4,
       ...op.loop,
-      op.get,
-      1,
-      op.i32,
-      ...signed(t * 8),
-      op.i32Add,
-      op.set,
-      2,
-      op.i32,
-      0,
-      op.set,
-      0,
+      op.get, 2, op.i32, ...signed(t * 8), op.i32Add, op.set, 3,
+      op.i32, 0, op.set, 1,
       ...op.loop,
       ...code,
-      op.get,
-      0,
-      op.i32,
-      1,
-      op.i32Add,
-      op.set,
-      0,
-      op.get,
-      1,
-      op.i32,
-      8,
-      op.i32Add,
-      op.tee,
-      1,
-      op.get,
-      2,
-      op.i32LtU,
-      op.brIf,
-      0,
+      op.get, 1, op.i32, 1, op.i32Add, op.set, 1,
+      op.get, 2, op.i32, 8, op.i32Add, op.tee, 2,
+      op.get, 3, op.i32LtU, op.brIf, 0,
       op.end,
-      op.get,
-      1,
-      op.get,
-      3,
-      op.i32LtU,
-      op.brIf,
-      0,
+      op.get, 2, op.get, 4, op.i32LtU, op.brIf, 0,
       op.end,
       op.end,
     ];
-    const locals = [2, ...unsigned(4), I32, ...unsigned(local.size), F64];
-    const full = [...locals, ...body];
-    return [...unsigned(full.length), ...full];
+    return sized([2, ...unsigned(4), I32, ...unsigned(local.size), F64, ...body]);
+  }
+
+  /** Runs each loop, then the kernels that depend on it. */
+  function main(): number[] {
+    const code: number[] = [];
+    const address = (id: number) => [op.get, 0, op.i32, ...signed(base(id)), op.i32Add];
+    const constant = (n: number) => [op.i32, ...signed(n)];
+    for (let s = 0; s < stages; s++) {
+      if (loopOf[s]! >= 0) code.push(op.get, 0, op.call, ...unsigned(IMPORTS.length + loopOf[s]!));
+      nodes.forEach((node, i) => {
+        if (stage[i] !== s || !isKernel(node.op)) return;
+        const [x, y = x] = node.args as [number, number?];
+        code.push(...constant(KERNELS[node.op]), ...address(i), ...address(x), ...address(y));
+        code.push(...constant(assets), ...constant(t), ...constant(node.n ?? 0));
+        code.push(op.call, IMPORTS.indexOf('kernel'));
+      });
+    }
+    return sized([0, ...code, op.end]);
   }
 
   function emit(
@@ -276,7 +264,7 @@ export function compileWasm(nodes: Node[], output: number, assets: number, t: nu
       case 'lag':
         return [
           op.get,
-          0,
+          1,
           op.i32,
           ...signed(node.n!),
           op.i32GeU,
@@ -395,69 +383,53 @@ export function compileWasm(nodes: Node[], output: number, assets: number, t: nu
     }
   }
 
+  bodies.push(main());
+  // biome-ignore format: one entry per line
   const bytes = Uint8Array.from([
-    0x00,
-    0x61,
-    0x73,
-    0x6d,
-    0x01,
-    0x00,
-    0x00,
-    0x00,
-    ...section(
-      1,
-      vector([
-        [0x60, 1, F64, 1, F64],
-        [0x60, 2, F64, F64, 1, F64],
-        [0x60, 0, 0],
-      ]),
-    ),
-    ...section(
-      2,
-      vector([
-        ...IMPORTS.map((f) => [...text('math'), ...text(f), 0x00, f === 'pow' ? 1 : 0]),
-        [...text('host'), ...text('memory'), 0x02, 0x00, ...unsigned(pages)],
-      ]),
-    ),
-    ...section(3, vector(bodies.map(() => [2]))),
-    ...section(
-      7,
-      vector(bodies.map((_, i) => [...text(`loop${i}`), 0x00, ...unsigned(IMPORTS.length + i)])),
-    ),
+    0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
+    ...section(1, vector([
+      [0x60, 1, F64, 1, F64],
+      [0x60, 2, F64, F64, 1, F64],
+      [0x60, 7, I32, I32, I32, I32, I32, I32, I32, 0],
+      [0x60, 1, I32, 0],
+    ])),
+    ...section(2, vector([
+      ...IMPORTS.map((f) => [...text('core'), ...text(f), 0x00, f === 'kernel' ? 2 : f === 'pow' ? 1 : 0]),
+      [...text('core'), ...text('memory'), 0x02, 0x00, 1],
+    ])),
+    ...section(3, vector(bodies.map(() => [3]))),
+    ...section(7, vector([[...text('run'), 0x00, ...unsigned(IMPORTS.length + bodies.length - 1)]])),
     ...section(10, vector(bodies)),
   ]);
 
   const module = new WebAssembly.Module(bytes);
   return {
     bytes,
-    stats: { bytes: bytes.length, loops: bodies.length, fused, slots },
+    stats: { bytes: bytes.length, loops: bodies.length - 1, fused, slots },
     run(panel) {
       if (panel.assets.length !== assets || panel.days.length !== t) {
         throw new Error('this program was compiled for a panel of another size');
       }
-      const memory = new WebAssembly.Memory({ initial: pages });
-      const view = (id: number) => new Float64Array(memory.buffer, base(id), size);
-      const { log, exp, tanh, pow } = Math;
+      const c = core();
+      const e = c.exports;
       const instance = new WebAssembly.Instance(module, {
-        math: { log, exp, tanh, pow },
-        host: { memory },
+        core: {
+          memory: e.memory,
+          log: e.edge_log,
+          exp: e.edge_exp,
+          tanh: e.edge_tanh,
+          pow: e.edge_pow,
+          kernel: e.edge_kernel,
+        },
       });
-      for (let s = 0; s < stages; s++) {
+      return c.scope((scope) => {
+        const block = scope.space(total / 8);
         nodes.forEach((node, i) => {
-          if (node.op === 'field' && stage[i] === s) view(i).set(panel.fields[node.field!]!);
+          if (node.op === 'field') c.write(block + base(i), panel.fields[node.field!]!);
         });
-        if (loopOf[s]! >= 0) (instance.exports[`loop${loopOf[s]}`] as () => void)();
-        nodes.forEach((node, i) => {
-          if (stage[i] !== s || !isKernel(node.op)) return;
-          const x = view(node.args[0]!);
-          if (node.op in CROSS) CROSS[node.op as keyof typeof CROSS](view(i), x, assets, t);
-          else {
-            const y = node.args.length > 1 ? view(node.args[1]!) : x;
-            WINDOW[node.op as keyof typeof WINDOW](view(i), x, y, assets, t, node.n!);
-          }
-        });
-      }
-      return view(output).slice();
+        (instance.exports.run as (at: number) => void)(block);
+        return c.view(block + base(output), size).slice();
+      });
     },
   };
 }

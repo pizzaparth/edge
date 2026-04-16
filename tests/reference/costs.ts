@@ -1,6 +1,7 @@
+// The first version of this code, kept to check the Rust core against. Not used by the app.
 /** Trading cost model, shared by both simulators. */
-import type { Panel } from '../data/panel.ts';
-import type { PortfolioSpec } from '../lang/ast.ts';
+import type { Panel } from '../../packages/engine/src/data/panel.ts';
+import type { PortfolioSpec } from '../../packages/engine/src/lang/ast.ts';
 import { dailyReturns } from './targets.ts';
 
 /** Account size in dollars. It only matters for market impact. */

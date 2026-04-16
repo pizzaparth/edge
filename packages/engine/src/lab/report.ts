@@ -80,7 +80,7 @@ export function renderReport(e: Experiment, panel?: Panel): string {
   const checks = r.checks
     .map(
       (c) =>
-        `<tr class="${c.status}"><td class="status">${WORD[c.status]}</td><td><strong>${escape(c.title)}</strong>${c.core ? '' : ' <span class="soft">(supporting)</span>'}<br>${escape(c.finding)}</td></tr>`,
+        `<tr class="${c.status}"><td class="status">${WORD[c.status]}</td><td><strong>${escapeHtml(c.title)}</strong>${c.core ? '' : ' <span class="soft">(supporting)</span>'}<br>${escapeHtml(c.finding)}</td></tr>`,
     )
     .join('');
   const weak = weaknesses(r.checks);
@@ -96,7 +96,7 @@ export function renderReport(e: Experiment, panel?: Panel): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(e.name)}: research report</title>
+<title>${escapeHtml(e.name)}: research report</title>
 <style>
 :root{--paper:#f3f6f3;--ink:#0c2b2b;--soft:#55706c;--line:#cbd8d1;--good:#0b7a68;--bad:#a8213b;--doubt:#8a6410}
 *{box-sizing:border-box}
@@ -129,22 +129,22 @@ li{margin-bottom:6px}
 </head>
 <body>
 <main>
-<h1>${escape(e.name)}</h1>
-<p class="soft">Edge research report. Experiment ${e.id}, ${escape(e.created.slice(0, 10))}.</p>
-<div class="verdict ${r.verdict}"><b>${{ survives: 'Survives', inconclusive: 'Inconclusive', rejected: 'Rejected' }[r.verdict]}</b>${escape(r.summary)}</div>
+<h1>${escapeHtml(e.name)}</h1>
+<p class="soft">Edge research report. Experiment ${e.id}, ${escapeHtml(e.created.slice(0, 10))}.</p>
+<div class="verdict ${r.verdict}"><b>${{ survives: 'Survives', inconclusive: 'Inconclusive', rejected: 'Rejected' }[r.verdict]}</b>${escapeHtml(r.summary)}</div>
 
 <h2>Hypothesis</h2>
-<p>${escape(program.ast.hypothesis || 'No reason was given for why this should work. That alone is a warning sign.')}</p>
-<p>${escape(describeStrategy(program))}</p>
-<pre>${escape(e.source.trim())}</pre>
-<p class="soft">In one line: ${escape(printExpression(inline(program.ast)))}</p>
+<p>${escapeHtml(program.ast.hypothesis || 'No reason was given for why this should work. That alone is a warning sign.')}</p>
+<p>${escapeHtml(describeStrategy(program))}</p>
+<pre>${escapeHtml(e.source.trim())}</pre>
+<p class="soft">In one line: ${escapeHtml(printExpression(inline(program.ast)))}</p>
 
 <h2>Data and method</h2>
-<p>${escape(e.dataset.name)}: ${e.dataset.assets} assets, traded from ${r.dates.start} to ${r.dates.end}. The period from ${r.dates.locked} was locked. It played no part in choosing the strategy and was opened once, for this report.</p>
+<p>${escapeHtml(e.dataset.name)}: ${e.dataset.assets} assets, traded from ${r.dates.start} to ${r.dates.end}. The period from ${r.dates.locked} was locked. It played no part in choosing the strategy and was opened once, for this report.</p>
 ${searchNote}
 <p>In total, ${e.attempts.toLocaleString('en-US')} attempt${e.attempts === 1 ? '' : 's'} on this dataset count${e.attempts === 1 ? 's' : ''} against the result.</p>
 <ul>${assumptions(program.portfolio, hasOpen)
-    .map((a) => `<li>${escape(a)}</li>`)
+    .map((a) => `<li>${escapeHtml(a)}</li>`)
     .join('')}</ul>
 
 <h2>Results</h2>
@@ -181,23 +181,23 @@ ${barChart(
 <table><tbody>${checks}</tbody></table>
 
 <h2>Weaknesses</h2>
-${weak.length ? `<ul>${weak.map((c) => `<li><strong>${escape(c.title)}.</strong> ${escape(c.finding)}</li>`).join('')}</ul>` : '<p>No check raised a doubt.</p>'}
+${weak.length ? `<ul>${weak.map((c) => `<li><strong>${escapeHtml(c.title)}.</strong> ${escapeHtml(c.finding)}</li>`).join('')}</ul>` : '<p>No check raised a doubt.</p>'}
 <h2>Limits of this study</h2>
 <ul>
-${(panel?.notes ?? []).map((n) => `<li>${escape(n)}</li>`).join('')}
+${(panel?.notes ?? []).map((n) => `<li>${escapeHtml(n)}</li>`).join('')}
 <li>A backtest describes the past. Markets change, and publishing an effect can remove it.</li>
 <li>Attempts made outside Edge, or before its records began, are not counted.</li>
 <li>This is research software. Nothing here is financial advice.</li>
 </ul>
 
 <h2>Repeat this result</h2>
-<pre>${escape(command)}
+<pre>${escapeHtml(command)}
 edge rerun ${e.id}</pre>
 <dl>
-<dt>Engine</dt><dd>${escape(e.engine)}</dd>
+<dt>Engine</dt><dd>${escapeHtml(e.engine)}</dd>
 <dt>Seed</dt><dd>${e.seed}</dd>
-<dt>Data hash</dt><dd>${escape(e.dataset.hash)}</dd>
-<dt>Result hash</dt><dd>${escape(e.resultHash)}</dd>
+<dt>Data hash</dt><dd>${escapeHtml(e.dataset.hash)}</dd>
+<dt>Result hash</dt><dd>${escapeHtml(e.resultHash)}</dd>
 </dl>
 </main>
 </body>

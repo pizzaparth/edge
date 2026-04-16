@@ -1,6 +1,5 @@
 /** Tests that look at every attempt at once. Each row is the return series of one attempt. */
-import { bootstrapIndex, combinations } from '../backtest/resample.ts';
-import { Random } from '../math/random.ts';
+import { core } from '../core/core.ts';
 import { ols } from '../math/regression.ts';
 
 export interface Overfit {
@@ -29,62 +28,18 @@ export function backtestOverfitting(
   const k = trials.length;
   const n = trials[0]!.length;
   if (k < 2) throw new Error('this test needs at least two attempts');
-  const size = Math.floor(n / blocks);
-  const sum = new Float64Array(k * blocks);
-  const square = new Float64Array(k * blocks);
-  trials.forEach((r, i) => {
-    for (let b = 0; b < blocks; b++) {
-      for (let t = b * size; t < (b + 1) * size; t++) {
-        sum[i * blocks + b]! += r[t]!;
-        square[i * blocks + b]! += r[t]! ** 2;
-      }
-    }
+  const c = core();
+  const rows = c.scope((scope) => {
+    const length = c.exports.edge_split_count(blocks) * 3;
+    const out = scope.space(length);
+    c.exports.edge_cross_validate(scope.copy(flatten(trials)), k, n, blocks, perYear, out);
+    return Array.from(c.view(out, length));
   });
-  const half = (size * blocks) / 2;
-  const ratio = (s: number, q: number) => {
-    const m = s / half;
-    const v = q / half - m * m;
-    return v > 1e-18 ? (m / Math.sqrt(v)) * Math.sqrt(perYear) : 0;
-  };
   const points: [number, number][] = [];
   const ranks: number[] = [];
-  const outside = new Float64Array(k);
-  for (const chosen of combinations(blocks, blocks / 2)) {
-    const inside = new Uint8Array(blocks);
-    for (const b of chosen) inside[b] = 1;
-    let best = 0;
-    let bestRatio = Number.NEGATIVE_INFINITY;
-    for (let i = 0; i < k; i++) {
-      let s1 = 0;
-      let q1 = 0;
-      let s2 = 0;
-      let q2 = 0;
-      for (let b = 0; b < blocks; b++) {
-        const at = i * blocks + b;
-        if (inside[b]) {
-          s1 += sum[at]!;
-          q1 += square[at]!;
-        } else {
-          s2 += sum[at]!;
-          q2 += square[at]!;
-        }
-      }
-      const r = ratio(s1, q1);
-      outside[i] = ratio(s2, q2);
-      if (r > bestRatio) {
-        bestRatio = r;
-        best = i;
-      }
-    }
-    const mine = outside[best]!;
-    let below = 0;
-    let ties = 0;
-    for (let i = 0; i < k; i++) {
-      if (outside[i]! < mine) below++;
-      else if (outside[i] === mine) ties++;
-    }
-    ranks.push((below + (ties + 1) / 2) / (k + 1));
-    points.push([bestRatio, mine]);
+  for (let i = 0; i < rows.length; i += 3) {
+    points.push([rows[i]!, rows[i + 1]!]);
+    ranks.push(rows[i + 2]!);
   }
   const x = points.map((p) => p[0]);
   const varied = Math.max(...x) - Math.min(...x) > 1e-9;
@@ -111,47 +66,25 @@ export function superiorAbility(
   options: { samples?: number; block?: number; seed?: number } = {},
 ): { statistic: number; p: number } {
   const { samples = 400, block = 4, seed = 1 } = options;
-  const k = trials.length;
-  const n = trials[0]!.length;
-  const rng = new Random(seed);
-  const mean = trials.map((r) => {
-    let s = 0;
-    for (let t = 0; t < n; t++) s += r[t]!;
-    return s / n;
+  const c = core();
+  return c.scope((scope) => {
+    const out = scope.space(2);
+    const data = scope.copy(flatten(trials));
+    const n = trials[0]!.length;
+    c.exports.edge_superior_ability(data, trials.length, n, samples, block, seed, out);
+    const [statistic, p] = c.view(out, 2) as unknown as [number, number];
+    return { statistic, p };
   });
-  const index = new Int32Array(n);
-  const count = new Float64Array(n);
-  const boot = new Float64Array(k * samples);
-  for (let b = 0; b < samples; b++) {
-    bootstrapIndex(n, block, rng, index);
-    count.fill(0);
-    for (let t = 0; t < n; t++) count[index[t]!]!++;
-    for (let i = 0; i < k; i++) {
-      const r = trials[i]!;
-      let s = 0;
-      for (let t = 0; t < n; t++) s += count[t]! * r[t]!;
-      boot[i * samples + b] = s / n - mean[i]!;
-    }
-  }
-  const limit = Math.sqrt(2 * Math.log(Math.log(n)));
-  let statistic = 0;
-  const highest = new Float64Array(samples);
-  for (let i = 0; i < k; i++) {
-    let v = 0;
-    for (let b = 0; b < samples; b++) v += boot[i * samples + b]! ** 2;
-    const sd = Math.sqrt(v / samples);
-    if (!(sd > 1e-15)) continue;
-    const z = mean[i]! / sd;
-    statistic = Math.max(statistic, z);
-    // Clearly bad attempts keep their negative mean, so adding them does not weaken the test.
-    const centre = z < -limit ? z : 0;
-    for (let b = 0; b < samples; b++) {
-      highest[b] = Math.max(highest[b]!, boot[i * samples + b]! / sd + centre);
-    }
-  }
-  let above = 0;
-  for (const h of highest) if (h >= statistic) above++;
-  return { statistic, p: (above + 1) / (samples + 1) };
+}
+
+/** One block of memory with a row for each attempt. */
+export function flatten(trials: ArrayLike<number>[]): Float32Array {
+  const n = trials[0]!.length;
+  const out = new Float32Array(trials.length * n);
+  trials.forEach((r, i) => {
+    out.set(r, i * n);
+  });
+  return out;
 }
 
 /** Adjust p-values for the number of tests. */
