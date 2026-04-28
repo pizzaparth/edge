@@ -1,9 +1,0 @@
-{
-  "name": "@edge/cli",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "@edge/engine": "1.0.0"
-  }
-}

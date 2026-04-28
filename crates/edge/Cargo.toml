@@ -1,0 +1,19 @@
+[package]
+name = "edge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "A research engine for trading strategies that tries to prove them wrong."
+
+[dependencies]
+libm = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.11"
+
+[dev-dependencies]
+wasmi = "2"
+
+[lints]
+workspace = true

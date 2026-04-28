@@ -1,0 +1,19 @@
+[package]
+name = "edge-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "The Edge engine as a WebAssembly module."
+
+[lib]
+# The second kind lets the tests call the same functions natively.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+edge = { path = "../edge" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[lints]
+workspace = true

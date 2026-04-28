@@ -1,0 +1,27 @@
+:root{--paper:#f3f6f3;--ink:#0c2b2b;--soft:#55706c;--line:#cbd8d1;--good:#0b7a68;--bad:#a8213b;--doubt:#8a6410}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Commissioner,Optima,Candara,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:56px 20px 80px}
+h1{font-size:40px;line-height:1.1;margin:0 0 8px;font-weight:500;letter-spacing:-.01em}
+h2{font-size:23px;margin:48px 0 10px;font-weight:600}
+p{margin:0 0 14px}
+.soft{color:var(--soft)}
+.verdict{border-top:3px solid;border-bottom:1px solid var(--line);padding:18px 0;margin:28px 0}
+.verdict b{display:block;font-size:30px;font-weight:500;line-height:1.2}
+.survives{border-top-color:var(--good)}.rejected{border-top-color:var(--bad)}.inconclusive{border-top-color:var(--doubt)}
+.survives b{color:var(--good)}.rejected b{color:var(--bad)}.inconclusive b{color:var(--doubt)}
+pre{background:#e6ede8;padding:16px;overflow:auto;font:14px/1.55 ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.numbers td,.numbers thead th:not(:first-child){text-align:right}
+th{font-weight:500}
+.status{width:76px;font-weight:600}
+.pass .status{color:var(--good)}.fail .status{color:var(--bad)}.warn .status{color:var(--doubt)}.skip .status{color:var(--soft)}
+svg{width:100%;height:auto;display:block;margin:10px 0 20px}
+svg text{font-size:12px;fill:var(--soft);font-variant-numeric:tabular-nums}
+.grid{stroke:var(--line)}.line{fill:none;stroke:var(--good);stroke-width:1.6;stroke-linejoin:round}
+.line.down{stroke:var(--bad)}.area{fill:var(--bad);opacity:.12}.locked{fill:var(--ink);opacity:.06}
+.bar{fill:var(--good)}.bar.down{fill:var(--bad)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 20px;margin:0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+li{margin-bottom:6px}
+@media print{body{background:#fff}main{padding:0}h2{break-after:avoid}svg,tr{break-inside:avoid}}

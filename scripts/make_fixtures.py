@@ -159,6 +159,6 @@ pv = [0.001, 0.008, 0.039, 0.041, 0.042, 0.06, 0.074, 0.205, 0.212, 0.9]
 out["multiple"] = {"p": pv, **{k: full(multipletests(pv, method=m)[1]) for k, m in
                    (("bonferroni", "bonferroni"), ("holm", "holm"), ("bh", "fdr_bh"))}}
 
-path = pathlib.Path(__file__).parent.parent / "tests" / "fixtures" / "reference.json"
+path = pathlib.Path(__file__).parent.parent / "crates" / "edge" / "tests" / "fixtures" / "reference.json"
 path.write_text(json.dumps(out))
 print(path.stat().st_size, "bytes")
