@@ -40,8 +40,11 @@ fn every_view_gets_its_data() {
     assert_eq!(c["program"]["warmup"], 252);
     let c = call(e, json!({ "op": "compile", "key": "m", "source": "signal clsoe" })).unwrap();
     assert!(c["program"].is_null() && c["diagnostics"][0]["hint"] == "Did you mean \"close\"?");
-    let p = call(e, json!({ "op": "preview", "key": "m", "source": TREND })).unwrap();
+    let p =
+        call(e, json!({ "op": "preview", "key": "m", "source": TREND, "attempts": 40 })).unwrap();
     assert_eq!(p["days"].as_array().unwrap().len(), p["equity"].as_array().unwrap().len());
+    assert!(p["luck"]["hurdle"].as_f64().unwrap() > 0.3);
+    assert!(p["later"].is_null(), "dragging must not reveal the locked years");
     let w = call(e, json!({ "op": "walkForward", "key": "m", "source": TREND })).unwrap();
     assert!(w["folds"].as_array().unwrap().len() >= 7);
     let l = call(e, json!({ "op": "language" })).unwrap();
@@ -109,7 +112,10 @@ fn problems_are_answered_and_not_thrown() {
         (json!({ "op": "nonsense" }), "not valid"),
         (json!({ "op": "explore", "key": "gone", "asset": 0 }), "not open"),
         (json!({ "op": "explore", "key": "m", "asset": 99 }), "not in the dataset"),
-        (json!({ "op": "preview", "key": "m", "source": "signal close" }), "cannot be compared"),
+        (
+            json!({ "op": "preview", "key": "m", "source": "signal close", "attempts": 1 }),
+            "cannot be compared",
+        ),
         (json!({ "op": "searchStep" }), "No search"),
         (json!({ "op": "read", "text": "{}" }), "not an Edge experiment"),
         (json!({ "op": "allocate", "series": [], "drawdownLimit": null }), "at least two"),

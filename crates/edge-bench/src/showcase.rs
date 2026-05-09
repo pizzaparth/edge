@@ -1,29 +1,27 @@
-//! The search shown on the landing page. Every attempt goes through the same gates in order, and
-//! its equity curve is kept, whatever happened to it.
+//! The search shown on the landing page. Every attempt is published, whatever happened to it.
 
 use edge::backtest::metrics::cumulative;
 use edge::backtest::{sharpe, simulate, targets};
 use edge::data::date;
+use edge::discovery::grammar::FAMILIES;
 use edge::discovery::search::{SearchOptions, Trial, run as search, trial_source};
 use edge::lab::experiment::{Origin, Setting, finish_search};
 use edge::lang::compile_or_explain;
-use edge::math::fp::ln;
+use edge::math::special::normal_inv;
 use edge::validity::sharpe::{Track, deflated};
 use serde_json::{Value, json};
 
 use crate::{macro_panel, round};
 
 const BUDGET: usize = 2000;
-/// Curves in the picture, and points on each.
-const SHOWN: usize = 220;
-const POINTS: usize = 160;
 const FIRST: usize = 260;
+/// Points on the growth curve of the best strategy.
+const COLUMNS: usize = 26;
 
 struct Row<'a> {
     trial: &'a Trial,
     /// Number of gates passed, from 0 to 5.
     passed: usize,
-    returns: Vec<f64>,
     sharpe: f64,
     later: f64,
     /// Significant at the 5% level when tested on its own.
@@ -59,31 +57,18 @@ pub fn run() -> Value {
                 sharpe: sharpe(early),
                 later: sharpe(&r.net[locked..]),
                 naive: Track::of(early).confidence_above(0.0) > 0.95,
-                returns: r.net,
             }
         })
         .collect();
     let left: Vec<usize> = (0..=5).map(|g| rows.iter().filter(|r| r.passed >= g).count()).collect();
 
-    // An even sample from worst to best, so that the picture is not a choice of good ones.
-    let mut sorted: Vec<&Row> = rows.iter().collect();
-    sorted.sort_by(|a, b| a.sharpe.total_cmp(&b.sharpe));
-    let curves: Vec<Value> = (0..SHOWN)
-        .map(|i| {
-            let r = sorted[i * (sorted.len() - 1) / (SHOWN - 1)];
-            let equity = cumulative(&r.returns[FIRST..]);
-            // Logarithms, so that a doubling looks the same anywhere.
-            let path: Vec<f64> = (0..POINTS)
-                .map(|p| equity[p * (equity.len() - 1) / (POINTS - 1)])
-                .map(|v| round(ln(f64::max(0.01, v)), 2))
-                .collect();
-            json!({
-                "passed": r.passed,
-                "sharpe": round(r.sharpe, 2),
-                "later": round(r.later, 2),
-                "signal": r.trial.signal,
-                "path": path,
-            })
+    // Signal, family, gates passed, and the Sharpe ratio before and after the lock.
+    let family = |t: &Trial| FAMILIES.iter().position(|f| f.key == t.family);
+    let attempts: Vec<Value> = rows
+        .iter()
+        .map(|r| {
+            let t = r.trial;
+            json!([t.signal, family(t), r.passed, round(r.sharpe, 2), round(r.later, 2)])
         })
         .collect();
 
@@ -91,13 +76,17 @@ pub fn run() -> Value {
     let setting = Setting { panel: &panel, origin: &origin, seed: 2026, earlier: 0, created: "" };
     let e = finish_search(setting, &found, 0).expect("a finalist");
     let j = &e.result.judgement;
+    let years = (locked - FIRST) as f64 / 252.0;
+    // How the best backtest looked before the lock was opened.
+    let early = cumulative(&e.result.returns[..j.range.locked - j.range.start]);
+    let growth: Vec<f64> =
+        (0..COLUMNS).map(|c| round(early[c * (early.len() - 1) / (COLUMNS - 1)], 3)).collect();
     let day = |i: usize| date::format(panel.days[i]);
     json!({
         "from": day(FIRST),
         "locked": day(locked),
         "to": day(days - 1),
-        "lockedAt": round((locked - FIRST) as f64 / (days - FIRST) as f64, 4),
-        "attempts": found.trials.len(),
+        "families": FAMILIES.map(|f| f.name),
         "left": left,
         "naive": rows.iter().filter(|r| r.naive).count(),
         "best": {
@@ -106,8 +95,11 @@ pub fn run() -> Value {
             "summary": j.summary,
             "research": round(j.research.sharpe, 2),
             "later": round(j.later.sharpe, 2),
-            "hurdle": round(j.deflated.hurdle, 2),
+            "growth": growth,
         },
-        "curves": curves,
+        "hurdle": round(j.deflated.hurdle, 3),
+        // The ratio that beats luck with 95% confidence, for returns with a normal shape.
+        "needed": round(j.deflated.hurdle + normal_inv(0.95) / years.sqrt(), 3),
+        "attempts": attempts,
     })
 }

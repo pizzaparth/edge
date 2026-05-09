@@ -29,6 +29,7 @@ use edge::portfolio::covariance::shrunk;
 use edge::portfolio::optimize::{Limits, frontier, risk_contributions};
 use edge::validity::judge::locked_start;
 use edge::validity::robustness::neighbours;
+use edge::validity::sharpe::deflated;
 use edge::{Error, Result};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -70,10 +71,12 @@ enum Request<'a> {
         key: &'a str,
         source: String,
     },
-    /// A fast result for the playground, without any checks.
+    /// A fast result while a number is being dragged, without any checks. `attempts` counts the
+    /// strategies tried so far, including this one.
     Preview {
         key: &'a str,
         source: String,
+        attempts: usize,
     },
     Test {
         key: &'a str,
@@ -287,9 +290,9 @@ impl Engine {
                 let (program, panel) = self.program(key, &source)?;
                 race(&program, &panel)?
             }
-            Request::Preview { key, source } => {
+            Request::Preview { key, source, attempts } => {
                 let (program, panel) = self.program(key, &source)?;
-                preview(&program, &panel)?
+                preview(&program, &panel, attempts)?
             }
             Request::Test { key, source, seed, earlier, created } => {
                 let open = self.get(key)?;
@@ -351,7 +354,7 @@ fn thin<T: Copy>(x: &[T], points: usize) -> Vec<T> {
 
 const POINTS: usize = 900;
 
-fn preview(program: &Program, panel: &Panel) -> Result<Value> {
+fn preview(program: &Program, panel: &Panel, attempts: usize) -> Result<Value> {
     let began = host::now();
     let spec = program.ast.spec;
     let t = targets::build(&program.evaluate(panel), panel, &spec);
@@ -360,13 +363,14 @@ fn preview(program: &Program, panel: &Panel) -> Result<Value> {
     if run.start + 252 > locked {
         return Err(Error::new("This strategy trades too late or too rarely to measure."));
     }
-    let live = &run.net[run.start..];
+    // The locked years stay out of the answer. Only a full test may open them.
+    let live = &run.net[run.start..locked];
     Ok(json!({
-        "days": thin(&panel.days[run.start..], POINTS),
+        "days": thin(&panel.days[run.start..locked], POINTS),
         "equity": thin(&cumulative(live), POINTS),
         "locked": panel.days[locked],
-        "research": measure(&run.net[run.start..locked]),
-        "later": measure(&run.net[locked..]),
+        "research": measure(live),
+        "luck": deflated(live, attempts),
         "milliseconds": host::now() - began,
     }))
 }

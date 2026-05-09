@@ -18,7 +18,7 @@ web:           ## lint, type check, and build the website
 
 engine:        ## rebuild the engine that the website uses
 	RUSTFLAGS="-C target-feature=+simd128" cargo build -p edge-web --release --target wasm32-unknown-unknown
-	cp $(WASM) web/public/engine.wasm
+	cp $(WASM) web/src/engine/engine.wasm
 
 lab: web/dist  ## run the lab on this computer, and keep experiments in ./runs
 	cargo run --release --quiet -p edge-cli -- lab
