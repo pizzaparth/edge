@@ -1,0 +1,133 @@
+{
+  "assets": 40,
+  "budget": 150,
+  "rows": [
+    {
+      "inconclusive": {
+        "high": 0.0366,
+        "low": 0.017,
+        "share": 0.025
+      },
+      "later": 0.204,
+      "markets": 1000,
+      "naive": {
+        "high": 0.7392,
+        "low": 0.6832,
+        "share": 0.712
+      },
+      "sharpe": 0.778,
+      "strength": 0.0,
+      "survives": {
+        "high": 0.0038,
+        "low": 0.0,
+        "share": 0.0
+      }
+    },
+    {
+      "inconclusive": {
+        "high": 0.1319,
+        "low": 0.0537,
+        "share": 0.085
+      },
+      "later": 0.306,
+      "markets": 200,
+      "naive": {
+        "high": 0.8671,
+        "low": 0.7609,
+        "share": 0.82
+      },
+      "sharpe": 0.889,
+      "strength": 0.01,
+      "survives": {
+        "high": 0.0188,
+        "low": 0.0,
+        "share": 0.0
+      }
+    },
+    {
+      "inconclusive": {
+        "high": 0.2984,
+        "low": 0.1816,
+        "share": 0.235
+      },
+      "later": 0.776,
+      "markets": 200,
+      "naive": {
+        "high": 0.9463,
+        "low": 0.8681,
+        "share": 0.915
+      },
+      "sharpe": 1.229,
+      "strength": 0.02,
+      "survives": {
+        "high": 0.2282,
+        "low": 0.1243,
+        "share": 0.17
+      }
+    },
+    {
+      "inconclusive": {
+        "high": 0.2171,
+        "low": 0.1157,
+        "share": 0.16
+      },
+      "later": 1.399,
+      "markets": 200,
+      "naive": {
+        "high": 0.9893,
+        "low": 0.9428,
+        "share": 0.975
+      },
+      "sharpe": 1.805,
+      "strength": 0.03,
+      "survives": {
+        "high": 0.549,
+        "low": 0.4118,
+        "share": 0.48
+      }
+    },
+    {
+      "inconclusive": {
+        "high": 0.2609,
+        "low": 0.1505,
+        "share": 0.2
+      },
+      "later": 2.209,
+      "markets": 200,
+      "naive": {
+        "high": 0.9991,
+        "low": 0.9722,
+        "share": 0.995
+      },
+      "sharpe": 2.537,
+      "strength": 0.04,
+      "survives": {
+        "high": 0.7268,
+        "low": 0.597,
+        "share": 0.665
+      }
+    },
+    {
+      "inconclusive": {
+        "high": 0.1019,
+        "low": 0.0347,
+        "share": 0.06
+      },
+      "later": 3.887,
+      "markets": 200,
+      "naive": {
+        "high": 1.0,
+        "low": 0.9812,
+        "share": 1.0
+      },
+      "sharpe": 4.27,
+      "strength": 0.06,
+      "survives": {
+        "high": 0.9653,
+        "low": 0.8981,
+        "share": 0.94
+      }
+    }
+  ],
+  "years": 10
+}

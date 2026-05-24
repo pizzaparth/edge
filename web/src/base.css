@@ -1,0 +1,324 @@
+@import "@fontsource-variable/rubik/wght.css";
+@import "@fontsource-variable/spline-sans-mono/wght.css";
+
+/* One world for the page, the playground, and the lab: a mint room, plum ink, and dice in
+   warm resin. Warm colours always mean luck or danger. Green always means proof. */
+:root {
+  --mint: #a9ecd6;
+  --mint-2: #d2f6ea;
+  --paper: #f6fffb;
+  --card: #ffffff;
+  --sunk: #e6f8f1;
+  --line: rgb(61 10 43 / 13%);
+  --ink: #3d0a2b;
+  --soft: #7b4c67;
+  --accent: #dc1c4b;
+  --accent-2: #b90f3b;
+  --warm: #d9480f;
+  --good: #087f68;
+  --focus: #dc1c4b;
+  --display: "Rubik Variable", "Arial Rounded MT Bold", sans-serif;
+  --sans: "Rubik Variable", system-ui, sans-serif;
+  --code: "Spline Sans Mono Variable", ui-monospace, Menlo, monospace;
+  --gutter: clamp(20px, 4.5vw, 72px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 17px / 1.55 var(--sans);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+body {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure,
+pre,
+dl,
+dd,
+table {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+::selection {
+  background: #ffc1da;
+}
+code,
+pre {
+  font-family: var(--code);
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 26px;
+  border: 1px solid rgb(61 10 43 / 28%);
+  border-radius: 15px;
+  background: transparent;
+  text-decoration: none;
+  font-weight: 500;
+  line-height: 1.2;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.button:hover:not(:disabled) {
+  background: rgb(61 10 43 / 7%);
+}
+.button.main {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.button.main:hover:not(:disabled) {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+}
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.button.small {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: 15.5px;
+}
+
+/* Strategy editor: coloured text behind a transparent text area. */
+.editor {
+  position: relative;
+  font: 14px / 1.65 var(--code);
+  tab-size: 2;
+}
+.editor pre,
+.editor textarea {
+  margin: 0;
+  padding: 18px 20px;
+  border: 0;
+  font: inherit;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  width: 100%;
+}
+.editor pre {
+  min-height: 100%;
+  pointer-events: none;
+}
+.editor textarea {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--accent);
+  overflow: hidden;
+  outline-offset: -2px;
+}
+.editor .word {
+  color: var(--accent);
+}
+.editor .call {
+  color: var(--good);
+}
+.editor .number {
+  color: var(--warm);
+}
+.editor .text {
+  color: #8a3a6b;
+}
+.editor .note {
+  color: #8c6b7e;
+}
+.editor mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline wavy var(--accent) 1.5px;
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: none;
+}
+.messages {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.messages li {
+  padding: 10px 20px;
+}
+.messages b {
+  font-weight: 600;
+}
+
+/* Charts */
+.chart {
+  position: relative;
+}
+.chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  align-items: baseline;
+  margin-bottom: 8px;
+  font-size: 15px;
+  color: var(--soft);
+}
+.chart figcaption strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.key i {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.chart svg text {
+  font: 12.5px var(--sans);
+  fill: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.chart .grid {
+  stroke: rgb(61 10 43 / 7%);
+}
+.chart .zero {
+  stroke: rgb(61 10 43 / 45%);
+}
+.chart .limit {
+  stroke: var(--soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.chart .locked {
+  fill: var(--warm);
+  opacity: 0.11;
+}
+.chart .cursor {
+  stroke: var(--soft);
+}
+.tip {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  pointer-events: none;
+  padding: 8px 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.45;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tip .key i {
+  height: 4px;
+}
+.chart details {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.chart summary {
+  cursor: pointer;
+  width: max-content;
+}
+.chart details div {
+  max-height: 260px;
+  overflow: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 8px 16px 8px 0;
+  text-align: left;
+  vertical-align: baseline;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+th {
+  color: var(--soft);
+}
+td.n,
+th.n {
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

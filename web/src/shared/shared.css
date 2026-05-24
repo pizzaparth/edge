@@ -1,0 +1,60 @@
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.verdict h3 {
+  font-size: 38px;
+  line-height: 1.1;
+  font-family: var(--display);
+}
+.verdict .seal {
+  flex: none;
+}
+.verdict.survives h3,
+.verdict.survives .seal,
+.pass .status {
+  color: var(--good);
+}
+.verdict.rejected h3,
+.verdict.rejected .seal,
+.fail .status {
+  color: var(--accent);
+}
+.verdict.inconclusive h3,
+.verdict.inconclusive .seal,
+.warn .status {
+  color: var(--warm);
+}
+.skip .status {
+  color: var(--soft);
+}
+.checks li {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 4px 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.checks .status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 25px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.checks h4 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 16px;
+}
+.checks small {
+  font-weight: 400;
+  color: var(--soft);
+}
+.checks p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--soft);
+}
