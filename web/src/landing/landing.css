@@ -1,0 +1,454 @@
+html {
+  background: linear-gradient(var(--mint), var(--mint-2) 60%, #f3fffa) fixed;
+  scroll-behavior: smooth;
+  scroll-padding-top: 20px;
+}
+header {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26px var(--gutter);
+  font-weight: 500;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+/* The dice stay in place while the text scrolls over them. */
+.story {
+  position: relative;
+}
+.track {
+  position: absolute;
+  inset: 0;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.stage canvas,
+.stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero,
+.step,
+.after {
+  position: relative;
+  padding-inline: var(--gutter);
+}
+.hero {
+  min-height: 100svh;
+  padding-top: clamp(104px, 15vh, 170px);
+}
+.story h1 {
+  font-size: clamp(70px, 11.6vw, 208px);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.06em;
+  margin-left: -0.05em;
+}
+.hero p {
+  max-width: 19.4em;
+  margin-top: clamp(22px, 4vh, 40px);
+  font-size: clamp(18px, 1.45vw, 23px);
+  line-height: 1.42;
+}
+.hero .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.button {
+  min-height: 56px;
+  font-weight: 600;
+}
+.button:not(.main) {
+  background: rgb(255 255 255 / 70%);
+  border-color: transparent;
+}
+.button:not(.main):hover {
+  background: #fff;
+}
+.step {
+  min-height: 135vh;
+  padding-top: 13vh;
+}
+.step h2,
+.play h2,
+.lab-part h2 {
+  font-size: clamp(44px, 6.1vw, 108px);
+  font-weight: 800;
+  line-height: 0.93;
+  letter-spacing: -0.052em;
+}
+.step h2 {
+  max-width: 7.4em;
+}
+.step p:not(.hidden) {
+  max-width: 21em;
+  margin-top: 24px;
+  font-size: clamp(18px, 1.45vw, 23px);
+  line-height: 1.42;
+}
+.step:nth-last-child(2) {
+  min-height: 170vh;
+  padding-top: 11vh;
+}
+.step:nth-last-child(2) h2 {
+  max-width: none;
+}
+.names {
+  position: absolute;
+  inset: auto 0 3.5vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  opacity: 0;
+  transition: opacity 0.5s 0.9s;
+  text-align: center;
+  font-weight: 500;
+}
+.names:not(.on) {
+  transition: opacity 0.2s;
+}
+.names.on {
+  opacity: 1;
+}
+.names b {
+  display: block;
+  font-size: clamp(40px, 5vw, 84px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.names p:first-child b {
+  color: var(--accent);
+}
+.formula {
+  position: absolute;
+  max-width: 310px;
+  margin: 18px 0 0 18px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 14px 34px rgb(12 107 90 / 24%);
+  font-size: 14px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.formula code {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.formula span {
+  color: var(--soft);
+}
+.after {
+  padding-block: 7vh 9vh;
+  background: var(--paper);
+  font-size: clamp(24px, 2.9vw, 46px);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+}
+
+/* The playground is a page of its own: no cards, only the sentence, the curve, and the ruling. */
+.play {
+  padding: 13vh var(--gutter) 15vh;
+  background: var(--accent);
+  color: #fff;
+  --ink: #fff;
+  --soft: #ffd9e4;
+  --line: rgb(255 255 255 / 30%);
+  --focus: #fff;
+}
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  margin-top: 30px;
+}
+.ideas button,
+.play .link {
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-weight: 500;
+}
+.ideas button:hover,
+.play .link:hover {
+  color: #fff;
+}
+.ideas button[aria-pressed="true"] {
+  color: #fff;
+  box-shadow: inset 0 -3px #fff;
+}
+.sentence {
+  max-width: 23em;
+  margin-top: 40px;
+  font-size: clamp(28px, 4.1vw, 68px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.dial {
+  position: relative;
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 0 0.22em 0.04em;
+  border-radius: 0.24em;
+  background: #fff;
+  color: var(--accent);
+  font-weight: 800;
+  line-height: 1.08;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dial i {
+  position: absolute;
+  left: 0;
+  bottom: -0.17em;
+  height: 0.08em;
+  border-radius: 1em;
+  background: #fff;
+}
+.play .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  align-items: center;
+  margin-top: 26px;
+}
+.play .link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.play .editor {
+  max-width: 900px;
+  margin-top: 34px;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 16px;
+  --ink: #3d0a2b;
+  --focus: #3d0a2b;
+  color: #3d0a2b;
+}
+.play .editor + .messages,
+.play .messages {
+  max-width: 900px;
+}
+.outcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 40px clamp(32px, 5vw, 84px);
+  margin-top: 56px;
+}
+.curve {
+  min-height: 390px;
+}
+.play .chart .grid {
+  stroke: rgb(255 255 255 / 22%);
+}
+.play .chart .locked {
+  fill: #fff;
+  opacity: 0.17;
+}
+.play .chart .cursor {
+  stroke: #fff;
+}
+.play .chart svg text {
+  font-size: 14px;
+}
+.play .tip {
+  background: #fff;
+  color: var(--accent);
+}
+.wait {
+  display: grid;
+  place-content: center;
+  height: 340px;
+  color: var(--soft);
+}
+.luck h3 {
+  min-height: 2.1em;
+  font-size: 27px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.luck dl div {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 14px;
+  padding-bottom: 19px;
+}
+.luck dd {
+  font-size: 25px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.luck dl i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 12px;
+  min-width: 12px;
+  border-radius: 4px;
+  background: #ff9dbd;
+  transition: width 0.18s;
+}
+.luck dl i.yours {
+  background: #fff;
+}
+.luck > p {
+  margin: 22px 0;
+  color: var(--soft);
+  font-size: 16px;
+}
+.play .button.main {
+  width: 100%;
+  background: #fff;
+  border-color: #fff;
+  color: var(--accent);
+}
+.play .button.main:hover:not(:disabled) {
+  background: #ffe6ee;
+}
+.play .problem {
+  margin-top: 26px;
+}
+.ruling {
+  margin-top: 60px;
+}
+.ruling > h3 {
+  font-size: clamp(60px, 10vw, 180px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+.ruling > p {
+  max-width: 30em;
+  margin-top: 18px;
+  font-size: 21px;
+}
+.ruling .checks {
+  max-width: 900px;
+  margin-top: 30px;
+}
+.ruling .checks .status {
+  color: #fff;
+}
+
+.lab-part {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: 60px clamp(32px, 5vw, 90px);
+  padding: 15vh 0 12vh var(--gutter);
+  overflow: hidden;
+}
+.lab-part h2 {
+  font-size: clamp(42px, 5vw, 88px);
+}
+.lab-part div > p {
+  max-width: 26em;
+  margin: 24px 0 28px;
+  font-size: 19px;
+}
+.shot img {
+  display: block;
+  width: 116%;
+  height: auto;
+  border-radius: 18px;
+  box-shadow: 0 40px 90px rgb(12 107 90 / 28%);
+}
+.command {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-right: var(--gutter);
+  padding: 22px 26px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: #fff;
+}
+.command code {
+  overflow-x: auto;
+  white-space: nowrap;
+  font-size: clamp(14px, 1.4vw, 20px);
+}
+.command button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffb3cc;
+  font-weight: 600;
+}
+.command :focus-visible {
+  outline-color: #fff;
+}
+.fact {
+  grid-column: 1 / -1;
+  margin-top: -40px;
+  color: var(--soft);
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+  padding: 26px var(--gutter) 34px;
+}
+
+@media (max-width: 900px) {
+  .outcome,
+  .lab-part {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    padding-top: 92px;
+  }
+  .step {
+    padding-top: 12vh;
+  }
+  .lab-part {
+    padding-right: var(--gutter);
+  }
+  .shot img {
+    width: 100%;
+  }
+  .command {
+    margin-right: 0;
+  }
+  .sentence {
+    line-height: 1.32;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
