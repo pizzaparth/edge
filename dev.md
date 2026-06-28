@@ -8,21 +8,19 @@ This file is the working plan and progress tracker. [Edge.md](Edge.md) holds the
 
 | Stage | Deliverable | State |
 |---|---|---|
-| 0 | Repository skeleton and local checks | In progress |
-| 1 | Market data engine | In progress |
-| 2 | Mathematical research library | In progress |
-| 3 | Strategy language and compiler | In progress |
-| 4 | Backtesting engine | In progress |
-| 5 | Overfitting detection and verdicts | In progress |
-| 6 | Portfolio construction | In progress |
-| 7 | Alpha discovery | In progress |
-| 8 | Experiments, reports, and CLI | In progress |
-| 9 | Calibration study and benchmarks | In progress |
-| 10 | Landing page and playground | Not started |
-| 11 | Browser lab | Not started |
-| 12 | End-to-end tests, README, release | Not started |
-
-Stages 1 to 9 work as a TypeScript prototype. They are being rewritten in Rust, and each one is Done only when the Rust version is.
+| 0 | Repository skeleton and local checks | Done |
+| 1 | Market data engine | Done |
+| 2 | Mathematical research library | Done |
+| 3 | Strategy language and compiler | Done |
+| 4 | Backtesting engine | Done |
+| 5 | Overfitting detection and verdicts | Done |
+| 6 | Portfolio construction | Done |
+| 7 | Alpha discovery | Done |
+| 8 | Experiments, reports, and CLI | Done |
+| 9 | Calibration study and benchmarks | Done |
+| 10 | Landing page and playground | Done |
+| 11 | Browser lab | Done |
+| 12 | End-to-end tests, README, release | Done |
 
 States: Not started, In progress, Done. A stage is Done only when every box in its section is ticked and its exit test passes.
 
@@ -71,7 +69,7 @@ All three call the same engine. There is no server, account, or telemetry.
 | Command line | `clap`, standard library threads | Native speed, and the study uses every core |
 | Local server | `tiny_http`, bound to the loopback address | Serves the lab and keeps experiments on disk |
 | Website | React, TSX, Vite | Two pages, one build, static output |
-| Hero graphics | Raw WebGL2 inside a React component | One scene does not justify a 3D library |
+| Hero graphics | three.js inside a React component, loaded after the page | Soft shadows and glossy materials that would take weeks to write by hand |
 | Charts | React components that draw SVG and canvas | Charts share one visual language and stay small |
 | Background work | Web Worker that hosts the engine | The page stays responsive during a search |
 | Storage | IndexedDB in the browser, JSON files locally | Free, inspectable, no database |
@@ -194,144 +192,160 @@ portfolio {
 4. **Failures are kept.** Rejected strategies stay in the notebook with the reason.
 5. **Wording.** The best possible verdict is "survives", which means it was not rejected. Edge never says a strategy is profitable.
 
+## Design
+
+The subject is luck, so luck is an object: dice. One throw, stopped in the air, holds every strategy that was tried. Scrolling lets time run, and the dice fall as the checks reject them.
+
+| Token | Value | Meaning |
+|---|---|---|
+| Mint | `#a9ecd6` to `#f6fffb` | The room. Background of every surface. |
+| Plum | `#3d0a2b` | Text |
+| Red | `#dc1c4b` | Luck, loss, and rejection. Also the main action. |
+| Green | `#087f68` | Proof and gains |
+| Orange | `#d9480f` | Doubt |
+| Dice | `#ffa51a` through `#ff2f86` to `#ff74c4` | Only the dice use this range |
+
+Rubik sets all text, extra bold and tight for headings. Spline Sans Mono sets code. Text aligns left, each screen says one thing, and there are no card grids. Tokens live in `web/src/base.css`. Chart colours were checked for colour blindness, and every chart also names its lines.
+
 ## Stages
 
 A box is ticked when the Rust version works and is tested.
 
 ### Stage 0: skeleton
 
-- [ ] Cargo workspace, strict TypeScript for the site, formatters and linters
-- [ ] `make check` runs every fast check
-- [ ] CI workflow
+- [x] Cargo workspace, strict TypeScript for the site, formatters and linters
+- [x] `make check` runs every fast check
+- [x] CI workflow
 
 Exit test: a clean clone passes `make check`.
 
 ### Stage 1: market data engine
 
-- [ ] Column-oriented panel: assets by days, one array per field
-- [ ] CSV import in long and wide layouts, with clear errors
-- [ ] Trading calendars, including computed NYSE holidays
-- [ ] Gap handling with a staleness limit
-- [ ] Splits, dividends, and delistings
-- [ ] Point-in-time store: ask what was known on a given day
-- [ ] Data quality report
-- [ ] Simulator with an optional planted signal
-- [ ] Macro dataset, build script, and provenance
+- [x] Column-oriented panel: assets by days, one array per field
+- [x] CSV import in long and wide layouts, with clear errors
+- [x] Trading calendars, including computed NYSE holidays
+- [x] Gap handling with a staleness limit
+- [x] Splits, dividends, and delistings
+- [x] Point-in-time store: ask what was known on a given day
+- [x] Data quality report
+- [x] Simulator with an optional planted signal
+- [x] Macro dataset, build script, and provenance
 
 Exit test: adjusting for a split leaves returns unchanged, and a point-in-time query never returns a later revision.
 
 ### Stage 2: mathematical research library
 
-- [ ] Seeded random numbers and distributions
-- [ ] Cholesky, QR, and symmetric eigenvalue decomposition
-- [ ] OLS with Newey-West errors, ridge, lasso, elastic net
-- [ ] Bayesian linear regression and a Metropolis sampler
-- [ ] Brownian motion, Ornstein-Uhlenbeck, and jump diffusion
-- [ ] Autocorrelation, AR, GARCH, Kalman filter, regime model
-- [ ] ADF, KPSS, Engle-Granger, Johansen
-- [ ] Entropy, mutual information, transfer entropy
-- [ ] Gaussian, Student t, and Clayton copulas
-- [ ] Generalised Pareto tails, Hill estimator, VaR, expected shortfall
-- [ ] Principal component analysis
+- [x] Seeded random numbers and distributions
+- [x] Cholesky, QR, and symmetric eigenvalue decomposition
+- [x] OLS with Newey-West errors, ridge, lasso, elastic net
+- [x] Bayesian linear regression and a Metropolis sampler
+- [x] Brownian motion, Ornstein-Uhlenbeck, and jump diffusion
+- [x] Autocorrelation, AR, GARCH, Kalman filter, regime model
+- [x] ADF, KPSS, Engle-Granger, Johansen
+- [x] Entropy, mutual information, transfer entropy
+- [x] Gaussian, Student t, and Clayton copulas
+- [x] Generalised Pareto tails, Hill estimator, VaR, expected shortfall
+- [x] Principal component analysis
 
 Exit test: results match the Python reference fixtures.
 
 ### Stage 3: strategy language and compiler
 
-- [ ] Lexer and parser with source positions and suggestions
-- [ ] Type, dimension, and causality checks
-- [ ] IR with constant folding, common subexpression elimination, dead code removal
-- [ ] Interpreter
-- [ ] WebAssembly backend with loop fusion
-- [ ] Printer and plain-English explanation
+- [x] Lexer and parser with source positions and suggestions
+- [x] Type, dimension, and causality checks
+- [x] IR with constant folding, common subexpression elimination, dead code removal
+- [x] Interpreter
+- [x] WebAssembly backend with loop fusion
+- [x] Printer and plain-English explanation
 
 Exit test: on random programs, the interpreter and WebAssembly agree bit for bit, and cutting off the future never changes the past.
 
 ### Stage 4: backtesting engine
 
-- [ ] Event queue, broker, and portfolio ledger
-- [ ] Commission, spread, and market impact
-- [ ] Position sizing, volatility target, weight and drawdown limits
-- [ ] Fast vectorised path for search
-- [ ] Walk-forward and purged cross-validation
-- [ ] Monte Carlo by stationary bootstrap
-- [ ] Performance metrics
+- [x] Event queue, broker, and portfolio ledger
+- [x] Commission, spread, and market impact
+- [x] Position sizing, volatility target, weight and drawdown limits
+- [x] Fast vectorised path for search
+- [x] Walk-forward and purged cross-validation
+- [x] Monte Carlo by stationary bootstrap
+- [x] Performance metrics
 
 Exit test: cash plus positions equals equity on every day, and both paths agree when costs are zero.
 
 ### Stage 5: overfitting detection
 
-- [ ] Probabilistic and deflated Sharpe ratio, minimum track record
-- [ ] Probability of backtest overfitting by CSCV
-- [ ] Bonferroni, Holm, Benjamini-Hochberg, and the superior predictive ability test
-- [ ] Leakage and survivorship checks
-- [ ] Regime and parameter sensitivity
-- [ ] A verdict with every reason listed
+- [x] Probabilistic and deflated Sharpe ratio, minimum track record
+- [x] Probability of backtest overfitting by CSCV
+- [x] Bonferroni, Holm, Benjamini-Hochberg, and the superior predictive ability test
+- [x] Leakage and survivorship checks
+- [x] Regime and parameter sensitivity
+- [x] A verdict with every reason listed
 
 Exit test: a strategy that peeks at tomorrow is caught, and the best of many random strategies is rejected.
 
 ### Stage 6: portfolio construction
 
-- [ ] Covariance shrinkage
-- [ ] Mean-variance with constraints, minimum variance
-- [ ] Risk parity, Kelly, hierarchical risk parity
-- [ ] Factor exposure and drawdown control
+- [x] Covariance shrinkage
+- [x] Mean-variance with constraints, minimum variance
+- [x] Risk parity, Kelly, hierarchical risk parity
+- [x] Factor exposure and drawdown control
 
 Exit test: optimiser results satisfy their optimality conditions.
 
 ### Stage 7: alpha discovery
 
-- [ ] Typed genetic programming over the strategy language
-- [ ] Seeds from known families: momentum, reversal, volatility, carry-like, seasonality
-- [ ] Symbolic regression with fitted constants
-- [ ] Pair scan with cointegration
-- [ ] Nonlinear relationship scan
-- [ ] Factor models
+- [x] Typed genetic programming over the strategy language
+- [x] Seeds from known families: momentum, reversal, volatility, carry-like, seasonality
+- [x] Symbolic regression with fitted constants
+- [x] Pair scan with cointegration
+- [x] Nonlinear relationship scan
+- [x] Factor models
 
 Exit test: a planted signal is recovered from a simulated market.
 
 ### Stage 8: experiments, reports, and CLI
 
-- [ ] Experiment record with data hash, code version, seed, and settings
-- [ ] Rerun and compare
-- [ ] Self-contained HTML report
-- [ ] CLI commands and the local lab server
+- [x] Experiment record with data hash, code version, seed, and settings
+- [x] Rerun and compare
+- [x] Self-contained HTML report
+- [x] CLI commands and the local lab server
 
 Exit test: rerunning an experiment reproduces every number.
 
 ### Stage 9: calibration and benchmarks
 
-- [ ] False positive rate on markets with no signal
-- [ ] Detection rate against signal strength
-- [ ] Timing of both backends and of the prototype
-- [ ] The macro search shown on the landing page
+- [x] False positive rate on markets with no signal
+- [x] Detection rate against signal strength
+- [x] Timing of both backends
+- [x] The macro search shown on the landing page
 
 Exit test: `make bench` regenerates every published number.
 
 ### Stage 10: landing page and playground
 
-- [ ] React and TSX throughout
-- [ ] Visual identity
-- [ ] Hero driven by real search results
-- [ ] Playground: edit, run, and judge a strategy on real data
-- [ ] Mobile layout, reduced motion, keyboard use
+- [x] React and TSX throughout
+- [x] Visual identity, shared by the page, the playground, the lab, and the reports
+- [x] Hero driven by real search results: 2,000 dice, one for each strategy, that follow the growth curve of the best one and fall when the referee rejects them
+- [x] Playground: drag the numbers in a sentence or edit the code, then open the locked years
+- [x] A picture instead of the dice when there is no graphics card
+- [x] Mobile layout, reduced motion, keyboard use
 
 Exit test: the playground runs a strategy in a clean browser with no network access after load.
 
 ### Stage 11: browser lab
 
-- [ ] Data, discover, strategy, portfolio, and notebook views
-- [ ] Every chart in the requirements
-- [ ] Experiments persist, export, and import
-- [ ] Runs locally with `edge lab`, saving to disk
+- [x] Data, discover, strategy, portfolio, and notebook views
+- [x] Every chart in the requirements
+- [x] Experiments persist, export, and import
+- [x] Runs locally with `edge lab`, saving to disk
 
 Exit test: search, judge, save, reload, and rerun all work in one browser session.
 
 ### Stage 12: release
 
-- [ ] Browser tests
-- [ ] README with results
-- [ ] Every box above reviewed
+- [x] Browser tests
+- [x] README with results
+- [x] Every box above reviewed
 
 ## Log
 
@@ -344,3 +358,9 @@ Notes on decisions and problems, newest last.
 - The classic 12-month trend rule has a Sharpe ratio of 0.38 up to May 2021 and zero after it. The referee rejects it.
 - The hot loops moved from TypeScript to Rust, and a search became 2.7 times faster. The interpreter gained the most, because its loops are now vectorised. Fused loops still win on long arithmetic, by up to 1.75 times.
 - Decision: everything except the website moves to Rust.
+- The Rust engine reproduced the recorded results of the prototype, attempt for attempt. This also exposed a bug in the prototype's search, which used one list for two purposes and made some generations too long. The prototype was deleted.
+- Calibration: on 1,000 markets with no signal, a standard test approved 71.2% and Edge approved none. Edge finds a planted signal in 17% to 94% of markets as its strength rises from 0.02 to 0.06.
+- Of 2,000 strategies on the macro data, none survived. The best looked good until the locked years, and then lost money.
+- Two designs for the website were rejected. The first explained too much. The second, dark with gold accents, could have belonged to any product. The third starts from the subject instead.
+- The playground no longer shows the locked years while a number is dragged. That would have let people tune against them.
+- Browser tests found that software rendering blocked the page for five seconds. The page now shows a picture when there is no graphics card, and lowers the detail when frames are slow.
