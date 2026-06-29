@@ -14,7 +14,7 @@ macro_rules! say {
 
 use std::fs;
 use std::io::{IsTerminal, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -129,9 +129,9 @@ enum Command {
     Lab {
         #[arg(long, default_value_t = 4310)]
         port: u16,
-        /// Folder of the built site
-        #[arg(long, default_value = concat!(env!("CARGO_MANIFEST_DIR"), "/../../web/dist"))]
-        site: PathBuf,
+        /// Folder of the built site [default: the one that came with this program]
+        #[arg(long)]
+        site: Option<PathBuf>,
     },
 }
 
@@ -425,6 +425,7 @@ fn run(command: Command, store: &Store) -> Result<ExitCode> {
             Ok(ExitCode::FAILURE)
         }
         Command::Lab { port, site } => {
+            let site = site.unwrap_or_else(built_site);
             if !site.join("index.html").exists() {
                 return Err(Error::new("The site has not been built yet. Run \"make lab\"."));
             }
@@ -438,6 +439,15 @@ fn run(command: Command, store: &Store) -> Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
     }
+}
+
+/// A release has the site in a folder next to the program. In the repository, `make lab` builds it.
+fn built_site() -> PathBuf {
+    let program = std::env::current_exe().and_then(|p| p.canonicalize());
+    let beside = program.ok().and_then(|p| Some(p.parent()?.join("site")));
+    beside
+        .filter(|p| p.join("index.html").exists())
+        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web/dist"))
 }
 
 fn describe(data: &Dataset) {

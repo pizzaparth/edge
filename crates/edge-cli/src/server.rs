@@ -84,6 +84,8 @@ impl Lab {
             "wasm" => "application/wasm",
             "svg" => "image/svg+xml",
             "png" => "image/png",
+            "jpg" => "image/jpeg",
+            "webp" => "image/webp",
             "woff2" => "font/woff2",
             _ => "application/octet-stream",
         };
