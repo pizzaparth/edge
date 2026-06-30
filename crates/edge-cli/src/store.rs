@@ -31,6 +31,8 @@ impl Store {
 
     /// Write the experiment, its strategy, and its report. Returns the folder.
     pub fn save(&self, e: &Experiment) -> Result<PathBuf> {
+        // The log comes first. If the rest fails, the attempt still counts.
+        self.log(&Entry::of(e))?;
         let folder = self.path(&e.id)?;
         fs::create_dir_all(&folder).map_err(|x| problem(&folder, x))?;
         let json = serde_json::to_string(e).expect("plain data");
@@ -43,13 +45,12 @@ impl Store {
                 .and_then(|()| fs::rename(&temporary, &path))
                 .map_err(|x| problem(&path, x))?;
         }
-        self.log(&Entry::of(e))?;
         Ok(folder)
     }
 
     /// Add a line to the log of attempts. Nothing ever removes one.
     pub fn log(&self, entry: &Entry) -> Result<()> {
-        if self.ledger().contains(entry) {
+        if self.lines().contains(entry) {
             return Ok(());
         }
         let path = self.folder.join(LOG);
@@ -63,6 +64,19 @@ impl Store {
     /// Everything that was tried, oldest first. Experiments from before there was a log are
     /// included.
     pub fn ledger(&self) -> Vec<Entry> {
+        let mut out = self.lines();
+        for e in self.list() {
+            let entry = Entry::of(&e);
+            if !out.contains(&entry) {
+                out.push(entry);
+            }
+        }
+        out.sort_by(|a, b| a.created.cmp(&b.created));
+        out
+    }
+
+    /// What the file of the log holds.
+    fn lines(&self) -> Vec<Entry> {
         let text = fs::read_to_string(self.folder.join(LOG)).unwrap_or_default();
         let mut out: Vec<Entry> = vec![];
         for (i, line) in text.lines().enumerate() {
@@ -71,13 +85,6 @@ impl Store {
                 Err(_) => eprintln!("Line {} of {LOG} is damaged and does not count.", i + 1),
             }
         }
-        for e in self.list() {
-            let entry = Entry::of(&e);
-            if !out.contains(&entry) {
-                out.push(entry);
-            }
-        }
-        out.sort_by(|a, b| a.created.cmp(&b.created));
         out
     }
 
@@ -116,6 +123,10 @@ impl Store {
 
     /// Remove an experiment. The log keeps its line, because what was learned is still known.
     pub fn remove(&self, id: &str) -> Result<()> {
+        // Experiments from before there was a log do not have a line yet.
+        if let Some(e) = self.list().iter().find(|e| e.id == id) {
+            self.log(&Entry::of(e))?;
+        }
         let path = self.path(id)?;
         if path.exists() {
             fs::remove_dir_all(&path).map_err(|e| problem(&path, e))

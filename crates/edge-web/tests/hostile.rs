@@ -41,10 +41,10 @@ fn twist(rng: &mut Random, v: &mut Value) {
     match v {
         Value::Object(o) => {
             let i = rng.below(o.len().max(1));
-            if let Some((key, child)) = o.iter_mut().nth(i) {
-                if key != "op" {
-                    twist(rng, child);
-                }
+            if let Some((key, child)) = o.iter_mut().nth(i)
+                && key != "op"
+            {
+                twist(rng, child);
             }
         }
         Value::Array(a) if !a.is_empty() && rng.chance(0.8) => {

@@ -50,8 +50,18 @@ fn test_list_report_and_rerun() {
     let other = f.write("other.edge", "signal -returns(close, 5) / std(returns(close), 63)\n");
     assert!(text(&f.edge(&["test", &other])).contains("Attempts counted: 2"));
 
+    // A strategy that was tried before is not a new attempt.
+    assert!(text(&f.edge(&["test", &file])).contains("Attempts counted: 2"));
+    fs::remove_dir_all(f.0.join("runs").join(&text(&f.edge(&["runs"]))[..12])).unwrap();
+
     let runs = text(&f.edge(&["runs"]));
     assert_eq!(runs.lines().count(), 2);
+    // Deleting an experiment leaves its line in the log, and still counts.
+    let log = text(&f.edge(&["log"]));
+    assert_eq!(log.lines().count(), 3);
+    let third = f.write("third.edge", "signal returns(close, 90)\n");
+    assert!(text(&f.edge(&["test", &third])).contains("Attempts counted: 3"));
+    let runs = text(&f.edge(&["runs"]));
     let id = runs.lines().find(|l| l.contains("Trend")).unwrap()[..12].to_string();
     let again = f.edge(&["rerun", &id[..6]]);
     assert!(again.status.success() && text(&again).contains("Every number matches."));
@@ -190,6 +200,18 @@ fn the_lab_server() {
     assert_eq!(lab.send("PUT", &path, own, &json).0, 200);
     assert!(lab.send("GET", "/api/experiments", "", "").1.contains(&id));
     assert_eq!(lab.send("PUT", &path, own, "{}").0, 400);
+
+    // The log keeps what was removed, and takes lines for searches that were stopped.
+    let log = lab.send("GET", "/api/ledger", "", "").1;
+    assert!(log.contains(&id));
+    let line = log.trim().trim_start_matches('[').trim_end_matches(']');
+    let line = line.replace(&id, "search-1").replace("\"tried\":\"", "\"tried\":\"x");
+    assert_eq!(lab.send("POST", "/api/ledger", "", &line).0, 403);
+    assert_eq!(lab.send("POST", "/api/ledger", own, "{}").0, 400);
+    assert_eq!(lab.send("POST", "/api/ledger", own, &line).0, 200);
+    assert_eq!(lab.send("POST", "/api/ledger", own, &line).0, 200);
+    assert_eq!(lab.send("DELETE", "/api/ledger", own, "").0, 404);
+    assert_eq!(text(&f.edge(&["log"])).lines().count(), 2);
     assert_eq!(lab.send("PUT", "/api/experiments/000000000000", own, &json).0, 400);
     assert_eq!(lab.send("PUT", "/api/experiments/..%2f..%2fx", own, &json).0, 404);
 }

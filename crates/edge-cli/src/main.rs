@@ -112,6 +112,8 @@ enum Command {
     },
     /// List past experiments, including the failures
     Runs,
+    /// List everything that was ever tried, also what was removed or not finished
+    Log,
     /// Show one experiment
     Show { id: String },
     /// Write the report of an experiment as one HTML file
@@ -406,6 +408,20 @@ fn run(command: Command, store: &Store) -> Result<ExitCode> {
                     tidy(j.research.sharpe),
                     tidy(j.later.sharpe),
                     verdict(j.verdict)
+                );
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Log => {
+            for e in store.ledger() {
+                say!(
+                    "{}  {:<22} {:<30} {:>7} {}  {}",
+                    e.created.get(..16).unwrap_or("").replace('T', " "),
+                    e.market.chars().take(22).collect::<String>(),
+                    e.name.chars().take(30).collect::<String>(),
+                    thousands(e.attempts),
+                    if e.attempts == 1 { "attempt " } else { "attempts" },
+                    if e.opened.is_some() { "opened the locked years" } else { "started" }
                 );
             }
             Ok(ExitCode::SUCCESS)
