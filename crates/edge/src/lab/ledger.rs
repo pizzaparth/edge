@@ -3,7 +3,7 @@
 //! The locked years are a fair test once. Each look at them, by any strategy, makes the next look
 //! worth less, and removing an experiment from the notebook does not undo what was learned.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
@@ -49,6 +49,10 @@ pub fn strategy_key(source: &str) -> String {
     short(&source.trim())
 }
 
+pub fn search_key(options: &SearchOptions) -> String {
+    short(options)
+}
+
 /// Name of a market that stays the same when days are added to its data. Otherwise one new day
 /// would wipe the record clean.
 pub fn market_key(origin: &Origin, panel: &Panel) -> String {
@@ -85,7 +89,7 @@ impl Entry {
             },
             dataset: e.dataset.hash.clone(),
             name: e.name.clone(),
-            tried: search.map_or(source.clone(), |s| short(&s.options)),
+            tried: search.map_or(source.clone(), |s| search_key(&s.options)),
             attempts: search.map_or(1, |s| s.trials.len()),
             opened: Some(source),
         }
@@ -99,7 +103,7 @@ impl Entry {
         attempts: usize,
         created: &str,
     ) -> Entry {
-        let tried = short(options);
+        let tried = search_key(options);
         Entry {
             id: format!("search-{tried}"),
             created: created.into(),
@@ -120,19 +124,27 @@ pub struct Past {
     pub attempts: usize,
     /// Strategies that the locked years were opened for.
     pub opened: Vec<String>,
+    /// The attempts, by what was tried.
+    #[serde(default)]
+    pub tried: BTreeMap<String, usize>,
 }
 
 impl Past {
     pub fn of<'a>(entries: impl IntoIterator<Item = &'a Entry>, market: &str) -> Past {
-        let mut tried: HashMap<&str, usize> = HashMap::new();
+        let mut tried: BTreeMap<String, usize> = BTreeMap::new();
         let mut opened = BTreeSet::new();
         for e in entries.into_iter().filter(|e| e.market == market) {
-            let most = tried.entry(&e.tried).or_default();
+            let most = tried.entry(e.tried.clone()).or_default();
             *most = e.attempts.max(*most);
             opened.extend(e.opened.clone());
         }
         let attempts = tried.values().fold(0, |s: usize, n| s.saturating_add(*n));
-        Past { attempts, opened: opened.into_iter().collect() }
+        Past { attempts, opened: opened.into_iter().collect(), tried }
+    }
+
+    /// Attempts without those of `key`, for when the same thing is about to be tried again.
+    pub fn attempts_besides(&self, key: &str) -> usize {
+        self.attempts.saturating_sub(self.tried.get(key).copied().unwrap_or(0))
     }
 
     /// How many strategies will have opened the locked years, once this one has.

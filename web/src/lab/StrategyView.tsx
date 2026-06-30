@@ -9,7 +9,7 @@ import { PRESETS } from './presets.ts';
 import { go, useAnswer, useLab } from './state.tsx';
 
 export function StrategyView() {
-  const { data, draft, setDraft, attempts, experiments, save, setProblem } = useLab();
+  const { data, draft, setDraft, past, save, setProblem } = useLab();
   const [busy, setBusy] = useState(false);
   const { diagnostics, program, fresh } = useCompiler(draft, data?.key ?? null, Boolean(data));
   const { value: language } = useAnswer(() => engine.language(), []);
@@ -22,10 +22,7 @@ export function StrategyView() {
     setBusy(true);
     setProblem('');
     try {
-      const again = experiments.some(
-        (e) => !e.search && e.source === draft && e.dataset.hash === data.info.hash,
-      );
-      const e = await engine.test(data.key, draft, again ? attempts - 1 : attempts);
+      const e = await engine.test(data.key, draft, past);
       await save(e);
       go(`run/${e.id}`);
     } catch (e) {

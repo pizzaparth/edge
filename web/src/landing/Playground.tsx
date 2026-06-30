@@ -87,7 +87,11 @@ export function Playground() {
   const test = async () => {
     setBusy(true);
     try {
-      const e = await engine.test(KEY, source, Math.max(0, tried.current.size - 1));
+      const e = await engine.test(KEY, source, {
+        attempts: Math.max(0, tried.current.size - 1),
+        opened: [],
+        tried: {},
+      });
       const series = await engine.series(e.result, e.seed);
       setTests({ source, e, series });
     } catch (e) {

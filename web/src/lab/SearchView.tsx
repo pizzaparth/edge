@@ -21,7 +21,7 @@ const SPEC: Spec = {
 };
 
 export function SearchView() {
-  const { data, attempts, save, setProblem } = useLab();
+  const { data, past, log, save, setProblem } = useLab();
   const { value: language } = useAnswer(() => engine.language(), []);
   const families = language?.families ?? [];
   const [off, setOff] = useState<string[]>([]);
@@ -32,6 +32,7 @@ export function SearchView() {
   const [trials, setTrials] = useState<Trial[]>([]);
   const [best, setBest] = useState<number | null>(null);
   const [state, setState] = useState<'idle' | 'running' | 'judging'>('idle');
+  const [again, setAgain] = useState<[number, number] | null>(null);
   const stop = useRef(false);
 
   // Leaving the page ends the search.
@@ -48,6 +49,7 @@ export function SearchView() {
     setProblem('');
     setTrials([]);
     setBest(null);
+    setAgain(null);
     setState('running');
     try {
       await engine.searchStart(data.key, {
@@ -58,9 +60,16 @@ export function SearchView() {
       });
       let all: Trial[] = [];
       let shown = 0;
+      let logged = 0;
       for (;;) {
-        const step = await engine.searchStep();
+        const step = await engine.searchStep(data.key);
         all = all.concat(step.fresh);
+        // Attempts count from the moment they are shown, even if this page is closed.
+        if (all.length >= 2 * logged && all.length > logged) {
+          logged = all.length;
+          await log(await engine.searchStop(data.key));
+        }
+        setAgain(step.again);
         const time = performance.now();
         if (time - shown > 120 || !step.more) {
           shown = time;
@@ -70,12 +79,13 @@ export function SearchView() {
         if (!step.more) break;
         // A search that stops early could not be repeated, so its result is not judged or kept.
         if (stop.current) {
+          if (all.length > logged) await log(await engine.searchStop(data.key));
           setState('idle');
           return;
         }
       }
       setState('judging');
-      const { experiment } = await engine.searchFinish(data.key, attempts, seed);
+      const { experiment } = await engine.searchFinish(data.key, past, seed);
       await save(experiment);
       go(`run/${experiment.id}`);
     } catch (e) {
@@ -206,9 +216,15 @@ export function SearchView() {
           ) : (
             <>
               <div className="progress">
-                <progress value={trials.length} max={budget} aria-label="Attempts made" />
+                <progress
+                  value={again ? again[0] : trials.length}
+                  max={again ? again[1] : budget}
+                  aria-label={again ? 'Repeats made' : 'Attempts made'}
+                />
                 <span role="status">
-                  {plural(trials.length, 'attempt')}, generation {trials.at(-1)!.generation}
+                  {again
+                    ? `Repeating the whole search at earlier dates, ${Math.min(again[0] + 1, again[1])} of ${again[1]}`
+                    : `${plural(trials.length, 'attempt')}, generation ${trials.at(-1)!.generation}`}
                 </span>
               </div>
               <Scatter

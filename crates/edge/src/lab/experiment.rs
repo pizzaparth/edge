@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use super::ledger::{Past, market_key};
+use super::ledger::{Past, market_key, search_key, strategy_key};
 use crate::data::panel::hex;
 use crate::data::simulator::Simulation;
 use crate::data::{Panel, Unit, build::Dataset, macros, simulator};
@@ -149,7 +149,8 @@ pub struct Setting<'a> {
 
 /// Judge one strategy and record it.
 pub fn test(setting: Setting, source: &str) -> Result<Experiment> {
-    record(setting, source, None, setting.past.openings(source))
+    let earlier = setting.past.attempts_besides(&strategy_key(source));
+    record(setting, source, None, earlier, setting.past.openings(source))
 }
 
 /// Run a search, then judge its best candidate against every attempt that was made.
@@ -169,7 +170,9 @@ pub fn finish_search(
 ) -> Result<Experiment> {
     let (source, id) = finalist(found, choice)?;
     let openings = setting.past.openings(&source);
-    record(setting, &source, Some(Found { search: found, chosen: id, rolling }), openings)
+    let earlier = setting.past.attempts_besides(&search_key(&found.options));
+    let found = Found { search: found, chosen: id, rolling };
+    record(setting, &source, Some(found), earlier, openings)
 }
 
 fn finalist(found: &Search, choice: usize) -> Result<(String, usize)> {
@@ -186,8 +189,13 @@ struct Found<'a> {
     rolling: Option<&'a Rolling>,
 }
 
-fn record(s: Setting, source: &str, found: Option<Found>, openings: usize) -> Result<Experiment> {
-    let earlier = s.past.attempts;
+fn record(
+    s: Setting,
+    source: &str,
+    found: Option<Found>,
+    earlier: usize,
+    openings: usize,
+) -> Result<Experiment> {
     let program = compile_or_explain(source, &s.panel.schema())?;
     let options = JudgeOptions {
         trials: earlier.saturating_add(found.as_ref().map_or(1, |f| f.search.trials.len())),
@@ -265,7 +273,7 @@ pub struct Rerun {
 /// Repeat an experiment and compare every number.
 pub fn rerun(old: &Experiment, panel: &Panel) -> Result<Rerun> {
     // The counts are those of the day it was made, whatever has been tried since.
-    let past = Past { attempts: old.earlier, opened: vec![] };
+    let past = Past::default();
     let setting = Setting {
         panel,
         origin: &old.dataset.origin,
@@ -275,7 +283,7 @@ pub fn rerun(old: &Experiment, panel: &Panel) -> Result<Rerun> {
     };
     let openings = old.result.judgement.openings;
     let new = match &old.search {
-        None => record(setting, &old.source, None, openings)?,
+        None => record(setting, &old.source, None, old.earlier, openings)?,
         Some(s) => {
             let rolling = nested::run(panel, &s.options)?;
             let found = run_search(panel, s.options.clone())?;
@@ -283,7 +291,7 @@ pub fn rerun(old: &Experiment, panel: &Panel) -> Result<Rerun> {
             let choice = found.finalists().iter().position(|t| t.id == s.chosen);
             let (source, chosen) = finalist(&found, choice.unwrap_or(0))?;
             let found = Found { search: &found, chosen, rolling: rolling.as_ref() };
-            record(setting, &source, Some(found), openings)?
+            record(setting, &source, Some(found), old.earlier, openings)?
         }
     };
     let mut reasons = vec![];

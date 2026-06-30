@@ -1,4 +1,4 @@
-/** What all views share: the open dataset, the notebook, and the count of attempts. */
+/** What all views share: the open dataset, the notebook, and the log of attempts. */
 import {
   createContext,
   type ReactNode,
@@ -10,7 +10,7 @@ import {
   useState,
 } from 'react';
 import { engine, macroText } from '../engine/client.ts';
-import type { DatasetInfo, Experiment, Origin } from '../engine/types.ts';
+import type { DatasetInfo, Entry, Experiment, Origin, Past } from '../engine/types.ts';
 import { openStorage, type Storage } from './storage.ts';
 
 export interface Open {
@@ -23,8 +23,11 @@ interface Lab {
   data: Open | null;
   opening: boolean;
   experiments: Experiment[];
-  /** Attempts already made on the open dataset. */
-  attempts: number;
+  /** Everything that was ever tried, also what was removed since. */
+  ledger: Entry[];
+  /** What was done to the open market before. */
+  past: Past;
+  log: (entry: Entry) => Promise<void>;
   place: string;
   problem: string;
   setProblem: (text: string) => void;
@@ -38,6 +41,8 @@ interface Lab {
 
 const Context = createContext<Lab | null>(null);
 export const useLab = () => useContext(Context)!;
+
+const NOTHING: Past = { attempts: 0, opened: [], tried: {} };
 
 const START = `strategy "My idea"
 because "Say why this should work, before you look at the result."
@@ -75,7 +80,8 @@ export function Provider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Open | null>(null);
   const [opening, setOpening] = useState(true);
   const [experiments, setExperiments] = useState<Experiment[]>([]);
-  const [attempts, setAttempts] = useState(0);
+  const [ledger, setLedger] = useState<Entry[]>([]);
+  const [past, setPast] = useState(NOTHING);
   const [problem, setProblem] = useState('');
   const [draft, setText] = useState(() => remembered('edge.draft', START));
   const [place, setPlace] = useState('');
@@ -106,29 +112,54 @@ export function Provider({ children }: { children: ReactNode }) {
         setPlace(s.place);
         const all = await s.list();
         setExperiments(all.sort((a, b) => b.created.localeCompare(a.created)));
+        // Experiments from before there was a log get their line now.
+        const lines = await s.ledger();
+        const known = new Set(lines.map((l) => l.id));
+        for (const e of all) {
+          if (known.has(e.id)) continue;
+          const entry = await engine.entry(e);
+          lines.push(entry);
+          await s.log(entry);
+        }
+        setLedger((now) => [...lines, ...now]);
       })
       .catch((e: Error) => setProblem(e.message));
   }, [open]);
 
-  const hash = data?.info.hash;
+  const market = data?.info.market;
   useEffect(() => {
-    if (!hash) return;
-    const made = experiments.map((e) => ({
-      hash: e.dataset.hash,
-      source: e.source,
-      trials: e.search ? e.search.trials.length : null,
-    }));
-    engine.attempts(made, hash).then(setAttempts, () => {});
-  }, [experiments, hash]);
+    if (!market) return;
+    let current = true;
+    engine.past(ledger, market).then(
+      (p) => current && setPast(p),
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [ledger, market]);
 
-  const save = useCallback(async (e: Experiment) => {
-    setExperiments((all) => [e, ...all.filter((x) => x.id !== e.id)]);
+  const log = useCallback(async (entry: Entry) => {
+    setLedger((all) => [...all, entry]);
     try {
-      await storage.current?.save(e);
+      await storage.current?.log(entry);
     } catch (error) {
       setProblem((error as Error).message);
     }
   }, []);
+  const save = useCallback(
+    async (e: Experiment) => {
+      setExperiments((all) => [e, ...all.filter((x) => x.id !== e.id)]);
+      try {
+        // The log comes first. If there is no room for the experiment, the attempt still counts.
+        await log(await engine.entry(e));
+        await storage.current?.save(e);
+      } catch (error) {
+        setProblem((error as Error).message);
+      }
+    },
+    [log],
+  );
   const remove = useCallback(async (id: string) => {
     try {
       await storage.current?.remove(id);
@@ -147,7 +178,9 @@ export function Provider({ children }: { children: ReactNode }) {
       data,
       opening,
       experiments,
-      attempts,
+      ledger,
+      past,
+      log,
       place,
       problem,
       setProblem,
@@ -157,7 +190,21 @@ export function Provider({ children }: { children: ReactNode }) {
       draft,
       setDraft,
     }),
-    [data, opening, experiments, attempts, place, problem, open, save, remove, draft, setDraft],
+    [
+      data,
+      opening,
+      experiments,
+      ledger,
+      past,
+      log,
+      place,
+      problem,
+      open,
+      save,
+      remove,
+      draft,
+      setDraft,
+    ],
   );
   return <Context value={value}>{children}</Context>;
 }

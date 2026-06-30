@@ -25,7 +25,7 @@ fn origin() -> Origin {
 fn an_experiment_survives_a_round_trip_and_repeats() {
     let (origin, panel) = (origin(), market(3, 20, 8.0));
     assert_eq!(origin.open("").unwrap().panel.hash(), panel.hash());
-    let past = Past { attempts: 2, opened: vec!["another strategy".into()] };
+    let past = Past { attempts: 2, opened: vec!["another strategy".into()], ..Past::default() };
     let setting =
         Setting { panel: &panel, origin: &origin, seed: 1, past: &past, created: "2026-01-01" };
     let options = SearchOptions { budget: 60, population: 20, seed: 7, ..Default::default() };
@@ -61,7 +61,10 @@ fn attempts_add_up() {
     // A strategy that has seen the locked years before does not count against itself.
     assert_eq!((past.openings(SOURCE), past.openings("signal returns(close, 6)")), (3, 4));
     let later = test(Setting { past: &past, ..setting }, SOURCE).unwrap();
-    assert_eq!((later.attempts, later.result.judgement.openings), (63, 3));
+    // The strategy is one of those 62 attempts, so it does not count again.
+    assert_eq!((later.attempts, later.result.judgement.openings), (62, 3));
+    let new = test(Setting { past: &past, ..setting }, "signal returns(close, 6)").unwrap();
+    assert_eq!((new.attempts, new.result.judgement.openings), (63, 4));
     assert!(later.result.judgement.deflated.hurdle > a.result.judgement.deflated.hurdle);
     let locked = later.result.judgement.checks.iter().find(|c| c.id == "locked").unwrap();
     assert!(locked.finding.contains("3 strategies have now been shown these years"), "{locked:?}");

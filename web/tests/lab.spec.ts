@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 
 test('search, judge, reload, and repeat', async ({ page }) => {
@@ -32,6 +33,55 @@ test('a written strategy is tested and stays in the notebook', async ({ page }) 
   await page.goto('/lab/#/notebook');
   await expect(page.getByText('Rejected').first()).toBeVisible();
 });
+
+test('removing an experiment does not remove the attempt', async ({ page }) => {
+  await page.goto('/lab/');
+  const count = page.locator('a.open');
+  await expect(count).toContainText('No attempts yet');
+  await page.getByRole('button', { name: 'Test this strategy' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'The same choice at earlier dates' }),
+  ).toBeVisible();
+  await expect(count).toContainText('1 attempt so far');
+  // The same strategy again is not a second attempt.
+  await page.goto('/lab/#/strategy');
+  await page.getByRole('button', { name: 'Test this strategy' }).click();
+  await expect(page.getByRole('heading', { name: 'Rejected' })).toBeVisible();
+  await expect(count).toContainText('1 attempt so far');
+  await page.goto('/lab/#/notebook');
+  await page.getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole('button', { name: 'Remove for good' }).click();
+  await expect(page.getByText('Nothing here yet')).toBeVisible();
+  await page.reload();
+  await expect(count).toContainText('1 attempt so far');
+  await expect(page.getByText('removed')).toBeVisible();
+});
+
+test('a stopped search still counts', async ({ page }) => {
+  await page.goto('/lab/#/search');
+  await page.getByLabel('Strategies to try').selectOption('5000');
+  await page.getByRole('button', { name: 'Start the search' }).click();
+  await expect(page.getByText(/^\d+ attempts, generation/)).toBeVisible();
+  await page.getByRole('button', { name: 'Stop' }).click();
+  await expect(page.getByRole('button', { name: 'Start the search' })).toBeVisible();
+  await expect(page.locator('a.open')).toContainText('attempts so far');
+  await page.goto('/lab/#/notebook');
+  await expect(page.getByText('Search, not finished')).toBeVisible();
+});
+
+// The same files are repeated by the engine's own tests on Linux, macOS, and Windows.
+const replays = join(import.meta.dirname, '../../crates/edge/tests/replay');
+for (const file of ['macro.json', 'search.json']) {
+  test(`the recorded experiment ${file} gives the same numbers in a browser`, async ({ page }) => {
+    await page.goto('/lab/#/notebook');
+    await page.locator('input[type=file]').setInputFiles(join(replays, file));
+    await page.locator('table.notebook tbody a').click();
+    await page.getByRole('button', { name: 'Repeat it' }).click();
+    await expect(page.getByText('Repeated. Every number matches.')).toBeVisible({
+      timeout: 60_000,
+    });
+  });
+}
 
 test('pairs are scanned without the locked years', async ({ page }) => {
   await page.goto('/lab/#/data');

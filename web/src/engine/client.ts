@@ -47,17 +47,19 @@ export const engine = {
   race: (key: string, source: string) => ask<T.Race>({ op: 'race', key, source }),
   preview: (key: string, source: string, attempts: number) =>
     ask<T.Preview>({ op: 'preview', key, source, attempts }),
-  test: (key: string, source: string, earlier: number, seed = 1) =>
-    ask<T.Experiment>({ op: 'test', key, source, seed, earlier, created: now() }),
+  test: (key: string, source: string, past: T.Past, seed = 1) =>
+    ask<T.Experiment>({ op: 'test', key, source, seed, past, created: now() }),
   searchStart: (key: string, options: Partial<T.SearchOptions>) =>
     ask<null>({ op: 'searchStart', key, options }),
-  searchStep: () => ask<T.SearchStep>({ op: 'searchStep' }),
-  searchFinish: (key: string, earlier: number, seed: number, choice = 0) =>
+  searchStep: (key: string) => ask<T.SearchStep>({ op: 'searchStep', key }),
+  /** The line in the log for a search that has shown its attempts so far. */
+  searchStop: (key: string) => ask<T.Entry>({ op: 'searchStop', key, created: now() }),
+  searchFinish: (key: string, past: T.Past, seed: number, choice = 0) =>
     ask<{ experiment: T.Experiment; finalists: number[] }>({
       op: 'searchFinish',
       key,
       seed,
-      earlier,
+      past,
       created: now(),
       choice,
     }),
@@ -77,8 +79,8 @@ export const engine = {
     series: { name: string; days: number[]; returns: number[] }[],
     drawdownLimit: number | null,
   ) => ask<T.AllocationView>({ op: 'allocate', series, drawdownLimit }),
-  attempts: (made: { hash: string; source: string; trials: number | null }[], hash: string) =>
-    ask<number>({ op: 'attempts', made, hash }),
+  entry: (experiment: T.Experiment) => ask<T.Entry>({ op: 'entry', experiment }),
+  past: (entries: T.Entry[], market: string) => ask<T.Past>({ op: 'past', entries, market }),
   read: (text: string) => ask<T.Experiment>({ op: 'read', text }),
   report: (experiment: T.Experiment) => ask<string>({ op: 'report', experiment }),
   rerun: (key: string, experiment: T.Experiment) =>

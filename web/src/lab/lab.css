@@ -141,6 +141,8 @@ p.soft {
   color: var(--warm);
 }
 .scroll {
+  /* Holds the hidden labels inside, which are placed absolutely. */
+  position: relative;
   overflow-x: auto;
 }
 .grid {
@@ -497,9 +499,10 @@ progress::-moz-progress-bar {
     padding: 0 8px;
   }
   .side nav a {
-    gap: 6px;
-    padding: 9px 12px;
+    gap: 4px;
+    padding: 9px 8px;
     margin: 0;
+    font-size: 15px;
   }
   .side nav a[aria-current] {
     background: var(--sunk);

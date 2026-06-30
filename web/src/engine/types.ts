@@ -38,6 +38,8 @@ export interface Quality {
 export interface DatasetInfo {
   name: string;
   hash: string;
+  /** Name of the market, which stays the same when days are added. */
+  market: string;
   days: number[];
   /** Index of the first locked day. */
   locked: number;
@@ -150,6 +152,43 @@ export interface Slice {
   profit: number;
 }
 
+export interface Rolling {
+  folds: { from: string; to: string; chosen: string; train: number; test: number }[];
+  /** Was a whole search repeated, or only the choice of settings? */
+  searched: boolean;
+  sharpe: number;
+  confidence: number;
+}
+
+export interface Build {
+  source: string;
+  commit: string | null;
+  compiler: string;
+  target: string;
+  profile: string;
+  features: string;
+}
+
+/** One line in the log of everything that was tried. */
+export interface Entry {
+  id: string;
+  created: string;
+  kind: 'search' | 'test' | 'started';
+  market: string;
+  dataset: string;
+  name: string;
+  tried: string;
+  attempts: number;
+  opened: string | null;
+}
+
+/** What was done to a market before. */
+export interface Past {
+  attempts: number;
+  opened: string[];
+  tried: Record<string, number>;
+}
+
 export interface Outcome {
   verdict: Verdict;
   summary: string;
@@ -163,7 +202,11 @@ export interface Outcome {
   later: Metrics;
   deflated: { probability: number; hurdle: number; observed: number };
   overfit: { probability: number; loss: number; slope: number; points: [number, number][] } | null;
-  ability: { statistic: number; p: number } | null;
+  ability: { statistic: number; p: number; chosen: number | null } | null;
+  /** The choice repeated at earlier dates. Missing in older experiments. */
+  rolling?: Rolling | null;
+  /** Strategies that have been shown the locked years, with this one. */
+  openings?: number;
   regimes: { conditions: Slice[]; periods: Slice[] };
   neighbours: { change: string; sharpe: number }[];
   timing: { p: number; typical: number } | null;
@@ -182,15 +225,17 @@ export interface Outcome {
 }
 
 export interface Experiment {
-  schema: 1;
+  schema: 1 | 2;
   id: string;
   created: string;
   engine: string;
+  build?: Build | null;
   name: string;
   dataset: {
     origin: Origin;
     name: string;
     hash: string;
+    market?: string;
     assets: number;
     notes: string[];
     columns: [string, 'price' | 'volume' | 'number'][];
@@ -232,6 +277,8 @@ export interface SeriesView {
 
 export interface SearchStep {
   more: boolean;
+  /** Repeats of the search at earlier dates: finished, and all of them. */
+  again: [number, number] | null;
   done: number;
   budget: number;
   generation: number;

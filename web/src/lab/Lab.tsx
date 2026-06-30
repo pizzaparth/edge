@@ -26,7 +26,8 @@ export function Lab() {
 }
 
 function Shell() {
-  const { data, opening, attempts, experiments, problem, setProblem } = useLab();
+  const { data, opening, past, experiments, problem, setProblem } = useLab();
+  const { attempts } = past;
   const [view, id] = useRoute();
   const title = VIEWS.find(([key]) => key === view)?.[1] ?? 'Result';
   useEffect(() => {

@@ -4,7 +4,7 @@ import { COLOURS, GAIN, LOSS } from '../charts/frame.tsx';
 import { LineChart } from '../charts/LineChart.tsx';
 import { Scatter } from '../charts/Scatter.tsx';
 import { engine } from '../engine/client.ts';
-import type { Experiment, Metrics, Outcome, SeriesView } from '../engine/types.ts';
+import type { Experiment, Metrics, Outcome, Rolling, SeriesView } from '../engine/types.ts';
 import { date, fixed, percent, plural, whole } from '../format.ts';
 import { Editor } from '../shared/Editor.tsx';
 import { Checks, Verdict } from '../shared/Verdict.tsx';
@@ -39,8 +39,11 @@ function Result({ e }: { e: Experiment }) {
           ? `The best of ${whole(e.search.trials.length)} strategies from a search`
           : 'Written by hand'}
         , tested on {e.dataset.name.toLowerCase()} from {r.from} to {r.to}.{' '}
-        {plural(e.attempts, 'attempt')} on this data {e.attempts === 1 ? 'counts' : 'count'} against
-        it.
+        {plural(e.attempts, 'attempt')} on this market {e.attempts === 1 ? 'counts' : 'count'}{' '}
+        against it
+        {(r.openings ?? 1) > 1 &&
+          `, and ${whole(r.openings!)} strategies have now been shown the locked years`}
+        .
       </p>
       <Verdict result={r} hash={e.resultHash} />
       <Actions e={e} />
@@ -64,12 +67,23 @@ function Result({ e }: { e: Experiment }) {
         <h2>How fragile it is</h2>
         <Fragility e={e} s={s} />
       </section>
+      {r.rolling && <Repeats r={r.rolling} />}
       {e.search && <Attempts e={e} />}
       <section className="block">
         <h2>Strategy</h2>
         <div className="sheet">
           <Editor label="Strategy" value={e.source} diagnostics={[]} />
         </div>
+        <p className="soft">
+          Seed {e.seed}, engine {e.engine}
+          {e.build && (
+            <>
+              , source code <code title={e.build.source}>{e.build.source.slice(0, 12)}</code>, built
+              with {e.build.compiler} for {e.build.target}
+            </>
+          )}
+          . Data <code title={e.dataset.hash}>{e.dataset.hash.slice(0, 12)}</code>.
+        </p>
       </section>
     </>
   );
@@ -318,6 +332,53 @@ function Fragility({ e, s }: { e: Experiment; s: SeriesView | null }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** The whole choice again, as if it had been made on earlier days. */
+function Repeats({ r }: { r: Rolling }) {
+  return (
+    <section className="block">
+      <h2>The same choice at earlier dates</h2>
+      <p>
+        {r.searched
+          ? 'The whole search ran again with only the data known at the time. This is what each winner did next.'
+          : 'The settings were chosen again with only the data known at the time. This is what each choice did next.'}{' '}
+        None of it touches the locked years.
+      </p>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Tested on</th>
+              <th scope="col">Chosen before that</th>
+              <th scope="col" className="n">
+                Sharpe before
+              </th>
+              <th scope="col" className="n">
+                Sharpe after
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.folds.map((f) => (
+              <tr key={f.from}>
+                <td>
+                  {f.from.slice(0, 7)} to {f.to.slice(0, 7)}
+                </td>
+                <td>{r.searched ? <code>{f.chosen}</code> : f.chosen}</td>
+                <td className="n">{fixed(f.train)}</td>
+                <td className="n">{fixed(f.test)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="soft">
+        Sharpe {fixed(r.sharpe)} over all test periods together. The chance that the true value is
+        above zero is {percent(r.confidence)}.
+      </p>
+    </section>
   );
 }
 

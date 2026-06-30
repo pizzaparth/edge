@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { LineChart } from '../charts/LineChart.tsx';
 import { engine } from '../engine/client.ts';
-import type { Experiment, Verdict } from '../engine/types.ts';
+import type { Entry, Experiment, Verdict } from '../engine/types.ts';
 import { fixed, plural, whole } from '../format.ts';
 import { VERDICT } from '../shared/Verdict.tsx';
 import { useLab } from './state.tsx';
@@ -140,12 +140,74 @@ export function Notebook() {
             </tbody>
           </table>
           <p className="soft">
-            Removing an experiment also lowers the count of attempts, which makes later results look
-            better than they are.
+            Removing an experiment does not lower the count of attempts. You have still seen its
+            result.
           </p>
         </div>
       )}
+      <Log />
     </>
+  );
+}
+
+const KIND = { search: 'Search', test: 'Strategy', started: 'Search, not finished' };
+
+/** Everything that was tried on the open market, also what is no longer in the notebook. */
+function Log() {
+  const { data, ledger, past, experiments } = useLab();
+  const [all, setAll] = useState(false);
+  if (!data || past.attempts === 0) return null;
+  // The same thing tried twice counts once. Show its last line, or the finished one.
+  const lines = new Map<string, Entry>();
+  for (const l of ledger.filter((x) => x.market === data.info.market)) {
+    const seen = lines.get(l.tried);
+    if (!seen || l.kind !== 'started' || seen.kind === 'started') lines.set(l.tried, l);
+  }
+  const rows = [...lines.values()].sort((a, b) => b.created.localeCompare(a.created));
+  const kept = new Set(experiments.map((e) => e.id));
+  return (
+    <section className="block log">
+      <h2>Every attempt on this market</h2>
+      <p>
+        {data.info.name}: {plural(past.attempts, 'attempt')}, and{' '}
+        {plural(past.opened.length, 'strategy', 'strategies')} shown the locked years. Each one
+        raises the bar for the next. This log cannot be edited here.
+      </p>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">When</th>
+              <th scope="col">What</th>
+              <th scope="col">Name</th>
+              <th scope="col" className="n">
+                Attempts
+              </th>
+              <th scope="col">Locked years</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.slice(0, all ? undefined : 10).map((l) => (
+              <tr key={l.tried}>
+                <td>{l.created.slice(0, 16).replace('T', ' ')}</td>
+                <td>{KIND[l.kind]}</td>
+                <td>
+                  {kept.has(l.id) ? <a href={`#/run/${l.id}`}>{l.name}</a> : l.name}
+                  {l.kind !== 'started' && !kept.has(l.id) && ', removed'}
+                </td>
+                <td className="n">{whole(l.attempts)}</td>
+                <td>{l.opened ? 'Opened' : 'Not opened'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!all && rows.length > 10 && (
+        <button type="button" className="button small" onClick={() => setAll(true)}>
+          Show all {whole(rows.length)}
+        </button>
+      )}
+    </section>
   );
 }
 
