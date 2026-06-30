@@ -4,8 +4,10 @@ use edge::backtest::metrics::cumulative;
 use edge::backtest::{sharpe, simulate, targets};
 use edge::data::date;
 use edge::discovery::grammar::FAMILIES;
+use edge::discovery::nested;
 use edge::discovery::search::{SearchOptions, Trial, run as search, trial_source};
 use edge::lab::experiment::{Origin, Setting, finish_search};
+use edge::lab::ledger::Past;
 use edge::lang::compile_or_explain;
 use edge::math::special::normal_inv;
 use edge::validity::sharpe::{Track, deflated};
@@ -73,8 +75,10 @@ pub fn run() -> Value {
         .collect();
 
     let origin = Origin::Macro;
-    let setting = Setting { panel: &panel, origin: &origin, seed: 2026, earlier: 0, created: "" };
-    let e = finish_search(setting, &found, 0).expect("a finalist");
+    let past = Past::default();
+    let setting = Setting { panel: &panel, origin: &origin, seed: 2026, past: &past, created: "" };
+    let again = nested::run(&panel, &found.options).expect("enough data");
+    let e = finish_search(setting, &found, again.as_ref(), 0).expect("a finalist");
     let j = &e.result.judgement;
     let years = (locked - FIRST) as f64 / 252.0;
     // How the best backtest looked before the lock was opened.
