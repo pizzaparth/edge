@@ -1,16 +1,13 @@
 @import "@fontsource-variable/rubik/wght.css";
 @import "@fontsource-variable/spline-sans-mono/wght.css";
 
-/* One world for the page, the playground, and the lab: a blush room, plum ink, and dice in
+/* One world for the page, the playground, and the lab: a white room, plum ink, and dice in
    warm resin. Warm colours always mean luck or danger. Green always means proof. */
 :root {
-  --sky: #ffc9c2;
-  --sky-2: #ffe3dc;
-  --sky-3: #fff6f2;
-  --shade: #a3283c;
-  --paper: #fffaf8;
+  --shade: #3d0a2b;
+  --paper: #ffffff;
   --card: #ffffff;
-  --sunk: #ffeee9;
+  --sunk: #f7f4f6;
   --line: rgb(61 10 43 / 13%);
   --ink: #3d0a2b;
   --soft: #7b4c67;

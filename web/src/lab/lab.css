@@ -10,7 +10,8 @@
   display: flex;
   flex-direction: column;
   padding: 24px 0;
-  background: linear-gradient(var(--sky), var(--sky-2));
+  border-right: 1px solid var(--line);
+  background: var(--paper);
   color: var(--ink);
 }
 .brand {
@@ -41,7 +42,7 @@
   color: var(--ink);
 }
 .side nav a[aria-current] {
-  background: var(--card);
+  background: var(--sunk);
   font-weight: 600;
 }
 .side small {
@@ -533,7 +534,7 @@ progress::-moz-progress-bar {
     margin: 0;
   }
   .side nav a[aria-current] {
-    background: var(--card);
+    background: var(--sunk);
   }
   .side .open {
     position: absolute;

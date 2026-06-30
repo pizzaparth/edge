@@ -7,7 +7,7 @@ export function shade(v: number): string {
   const t = Math.min(1, Math.abs(v)) ** 0.8;
   const [r, g, b] = v < 0 ? [240, 116, 74] : [72, 196, 166];
   const mix = (c: number, base: number) => Math.round(base + (c - base) * t);
-  return `rgb(${mix(r!, 248)} ${mix(g!, 240)} ${mix(b!, 238)})`;
+  return `rgb(${mix(r!, 244)} ${mix(g!, 240)} ${mix(b!, 243)})`;
 }
 
 /** Correlations between all pairs. */

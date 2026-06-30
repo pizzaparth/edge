@@ -29,7 +29,7 @@ import { ARRIVAL, COUNT, LIGHT, LIT, POSES, type Pose } from './poses.ts';
 const RIPE = ['#ffa51a', '#ff6a1f', '#ff3148', '#ff2f86', '#ff74c4'].map((c) => new Color(c));
 /** What the colours turn into where little light arrives. */
 const DEEP = new Color('#c0004f');
-const PLAIN = new Color('#ffffff');
+const PLAIN = new Color('#e4dbe1');
 const APPROVED = new Color('#ff3f5e');
 
 const smoothTint = (t: number, out: Color) => {
@@ -95,7 +95,7 @@ function studio(): Scene {
     mesh.position.set(place[0]!, place[1]!, place[2]!);
     room.add(mesh);
   };
-  add(token('--sky-2'), 0.85, [40, 24, 40], [0, 6, 0]);
+  add(token('--paper'), 0.85, [40, 24, 40], [0, 6, 0]);
   add('#ffffff', 9, [14, 0.4, 7], [-3, 16, 3]);
   add('#fff1e6', 6, [0.4, 9, 12], [-18, 6, 4]);
   add('#ffd3e4', 3, [0.4, 10, 14], [18, 5, -2]);
@@ -187,7 +187,7 @@ export class Dice {
 
     const ground = new Mesh(
       new PlaneGeometry(900, 900),
-      new ShadowMaterial({ color: token('--shade'), opacity: 0.2 }),
+      new ShadowMaterial({ color: token('--shade'), opacity: 0.13 }),
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
