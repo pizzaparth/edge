@@ -1,0 +1,40 @@
+[package]
+name = "edge-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# Not part of the main workspace, because it needs the libFuzzer runtime.
+[workspace]
+
+[dependencies]
+edge = { path = "../crates/edge" }
+libfuzzer-sys = "0.4"
+
+[profile.release]
+opt-level = 3
+debug = 1
+
+[[bin]]
+name = "file"
+path = "fuzz_targets/file.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "strategy"
+path = "fuzz_targets/strategy.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "experiment"
+path = "fuzz_targets/experiment.rs"
+test = false
+doc = false
+bench = false

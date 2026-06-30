@@ -1,0 +1,25 @@
+name: Replicate
+
+# Repeats the published studies from nothing and compares every number. Start it by hand, in this
+# repository or in a fork. It takes about two hours.
+on:
+  workflow_dispatch:
+
+jobs:
+  studies:
+    strategy:
+      fail-fast: false
+      matrix:
+        study: [selection, benchmark, calibration, families]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo run --release --locked -p edge-bench -- ${{ matrix.study }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.study }}
+          path: bench/results/${{ matrix.study }}.json
+      - name: Compare with the published numbers
+        run: git diff --exit-code -- bench/results

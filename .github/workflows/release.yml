@@ -37,46 +37,66 @@ jobs:
       matrix:
         include:
           # Static, so that it runs on every distribution.
-          - { name: linux-x64, os: ubuntu-latest, target: x86_64-unknown-linux-musl }
-          - { name: linux-arm64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl }
-          - { name: macos-arm64, os: macos-latest, target: aarch64-apple-darwin }
-          # Built and tested on Apple silicon, which can also run Intel programs.
-          - { name: macos-x64, os: macos-latest, target: x86_64-apple-darwin }
-          - { name: windows-x64, os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { name: linux-x64, os: ubuntu-latest, targets: x86_64-unknown-linux-musl }
+          - { name: linux-arm64, os: ubuntu-24.04-arm, targets: aarch64-unknown-linux-musl }
+          # Apple silicon can also run Intel programs, so one machine builds and tests both. Mac
+          # runners are scarce.
+          - { name: macos, os: macos-latest, targets: aarch64-apple-darwin x86_64-apple-darwin }
+          - { name: windows-x64, os: windows-latest, targets: x86_64-pc-windows-msvc }
+    env:
+      EDGE_COMMIT: ${{ github.sha }}
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
-      - run: cargo build --release --locked -p edge-cli --target ${{ matrix.target }}
+      - run: rustup toolchain install stable --profile minimal
+      - name: Build
+        run: |
+          for target in ${{ matrix.targets }}; do
+            rustup target add "$target"
+            cargo build --release --locked -p edge-cli --target "$target"
+          done
       - uses: actions/download-artifact@v8
         with:
           name: site
-          path: edge/site
-      - name: Pack
+          path: site
+      - name: Pack, and test each package far from the source
         run: |
-          cp target/${{ matrix.target }}/release/edge* edge/ 2>/dev/null || true
-          rm -f edge/*.d edge/*.pdb
-          cp README.md LICENSE CHANGELOG.md data/macro/PROVENANCE.md examples/trend.edge edge/
           mkdir dist
-          if [ "$RUNNER_OS" = Windows ]; then
-            7z a dist/edge-${{ matrix.name }}.zip edge
-          else
-            tar czf dist/edge-${{ matrix.name }}.tar.gz edge
-          fi
-      - name: Test the package far from the source
-        run: |
-          mv edge "$RUNNER_TEMP/edge"
-          # A path from the build must not help.
-          rm -rf web
-          cd "$RUNNER_TEMP/edge"
-          ./edge --version
-          ./edge test trend.edge
-          ./edge lab --port 4399 &
-          sleep 3
-          curl -fsS http://localhost:4399/lab/ | grep -q 'Edge lab'
-          kill $! || true
+          port=4399
+          for target in ${{ matrix.targets }}; do
+            case "$target" in
+              x86_64-unknown-linux-musl) name=linux-x64 ;;
+              aarch64-unknown-linux-musl) name=linux-arm64 ;;
+              aarch64-apple-darwin) name=macos-arm64 ;;
+              x86_64-apple-darwin) name=macos-x64 ;;
+              x86_64-pc-windows-msvc) name=windows-x64 ;;
+            esac
+            rm -rf edge && mkdir edge
+            cp -r site edge/site
+            cp README.md LICENSE CHANGELOG.md data/macro/PROVENANCE.md examples/trend.edge edge/
+            if [ "$RUNNER_OS" = Windows ]; then
+              cp "target/$target/release/edge.exe" edge/
+              7z a "dist/edge-$name.zip" edge
+            else
+              cp "target/$target/release/edge" edge/
+              tar czf "dist/edge-$name.tar.gz" edge
+            fi
+            mv edge "$RUNNER_TEMP/edge-$name"
+            # A path from the build must not help.
+            if [ -d web ]; then mv web "$RUNNER_TEMP/web-away"; fi
+            (
+              cd "$RUNNER_TEMP/edge-$name"
+              ./edge --version
+              ./edge test trend.edge
+              ./edge lab --port $port &
+              sleep 3
+              curl -fsS "http://localhost:$port/lab/" | grep -q 'Edge lab'
+              kill $! || true
+            )
+            port=$((port + 1))
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: package-${{ matrix.name }}

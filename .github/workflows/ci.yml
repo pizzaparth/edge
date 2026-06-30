@@ -18,6 +18,34 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
         if: runner.os == 'Linux'
       - run: cargo test
+      # The cases of the second backtester must be the ones that it really gives.
+      - run: python3 -I crates/edge/tests/oracle/backtest.py --check
+        if: runner.os == 'Linux'
+
+  fuzz:
+    runs-on: ubuntu-latest
+    env:
+      # The fuzzer needs flags that the stable compiler hides.
+      RUSTC_BOOTSTRAP: 1
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo install cargo-fuzz --version 0.13.2 --locked
+      - run: cargo fuzz build --sanitizer none
+      - name: Fuzz each reader for a minute
+        run: |
+          mkdir -p fuzz/corpus/{file,strategy,experiment}
+          cp examples/*.edge fuzz/corpus/strategy/
+          cp crates/edge/tests/replay/simulated.json fuzz/corpus/experiment/
+          head -400 data/macro/macro.csv > fuzz/corpus/file/macro.csv
+          for target in file strategy experiment; do
+            cargo fuzz run --sanitizer none "$target" -- -max_total_time=60 -timeout=20 -max_len=80000
+          done
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: crashes
+          path: fuzz/artifacts
 
   website:
     runs-on: ubuntu-latest
