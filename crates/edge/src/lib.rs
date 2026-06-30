@@ -47,7 +47,9 @@ pub struct Market<'a> {
     pub close: &'a [f64],
     /// Orders fill at the open when there is one, and at the close otherwise.
     pub open: Option<&'a [f64]>,
-    pub volume: Option<&'a [f64]>,
+    /// Close and volume as they were quoted. Their product is the money that changed hands, which
+    /// adjusted prices would overstate.
+    pub traded: Option<(&'a [f64], &'a [f64])>,
     /// 1 where a price was really quoted.
     pub fresh: &'a [u8],
     /// Last trading day of each asset, or a negative number if it never stopped trading.

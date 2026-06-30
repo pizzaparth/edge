@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::build::{AssetInput, Dataset, Options, build, unit_of};
+use super::build::{AssetInput, Dataset, Options, Rules, build, unit_of};
 use super::calendar::{Calendar, sessions};
 use super::date::day_of;
 use super::panel::{ActionKind, Class, Source};
@@ -63,7 +63,7 @@ pub fn simulate(options: &Simulation) -> Dataset {
     };
     let columns = ["open", "high", "low", "close", "volume"].map(|c| (c, unit_of(c)));
     let settings = Options {
-        min_coverage: 0.0,
+        rules: Rules { min_coverage: 0.0, ..Rules::default() },
         notes: vec!["These companies do not exist. The market starts in 2010.".into(), planted],
         ..Options::new("Simulated stocks", Source::Simulated, &columns)
     };

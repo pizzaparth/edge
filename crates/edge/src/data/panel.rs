@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+use super::build::Rules;
 use crate::Market;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -92,6 +93,8 @@ pub enum Source {
 pub struct Panel {
     pub name: String,
     pub source: Source,
+    /// How the observations were cleaned.
+    pub rules: Rules,
     /// Days since 1970-01-01, increasing.
     pub days: Vec<i32>,
     pub assets: Vec<Asset>,
@@ -142,14 +145,16 @@ impl Panel {
     }
 
     fn view<'a>(&'a self, read: impl Fn(&'a Column) -> &'a Vec<f64>) -> Market<'a> {
-        let get =
-            |name: &str| self.columns.iter().find(|c| c.name == name).map(|c| read(c).as_slice());
+        let find = |name: &str| self.columns.iter().find(|c| c.name == name);
+        let get = |name: &str| find(name).map(|c| read(c).as_slice());
+        let quoted =
+            |name: &str| find(name).map(|c| c.quoted.as_ref().unwrap_or(&c.data).as_slice());
         Market {
             assets: self.assets.len(),
             days: self.days.len(),
             close: get("close").expect("a close column"),
             open: get("open"),
-            volume: get("volume"),
+            traded: quoted("close").zip(quoted("volume")),
             fresh: &self.fresh,
             delisted: &self.delisted,
         }
@@ -223,6 +228,7 @@ impl Panel {
         Panel {
             name: self.name.clone(),
             source: self.source,
+            rules: self.rules,
             days,
             assets: vec![],
             columns: vec![],
@@ -233,20 +239,37 @@ impl Panel {
         }
     }
 
-    /// Fingerprint of everything that can affect a result.
+    /// Fingerprint of everything that can affect a result: calendar, assets, corporate actions,
+    /// which prices were real, cleaning rules, and every column with its unit, both adjusted and
+    /// as quoted. Only `name` and `notes` are left out, because they are for people.
     pub fn hash(&self) -> String {
+        // Naming each field here means that a new one cannot be forgotten: this stops compiling.
+        let Panel {
+            name: _,
+            notes: _,
+            source,
+            rules,
+            days,
+            assets,
+            columns,
+            fresh,
+            delisted,
+            actions,
+        } = self;
         let mut h = Sha256::new();
-        let text = serde_json::to_string(&(&self.assets, &self.delisted, &self.actions));
-        h.update(text.expect("plain data"));
-        self.days.iter().for_each(|d| h.update(d.to_le_bytes()));
-        h.update(&self.fresh);
-        for c in &self.columns {
-            h.update(&c.name);
-            for v in &c.data {
-                // Every missing value must look the same.
-                let v = if v.is_nan() { f64::NAN } else { *v };
-                h.update(v.to_bits().to_le_bytes());
-            }
+        // The text carries every length, so no two datasets can give the same stream of bytes.
+        let shape: Vec<_> =
+            columns.iter().map(|c| (&c.name, c.unit, c.data.len(), c.quoted.is_some())).collect();
+        let head = (source, rules, days, assets, delisted, actions, shape);
+        let text = serde_json::to_string(&head).expect("plain data");
+        h.update(b"edge dataset 2\n");
+        h.update((text.len() as u64).to_le_bytes());
+        h.update(text);
+        h.update(fresh);
+        for v in columns.iter().flat_map(|c| c.data.iter().chain(c.quoted.iter().flatten())) {
+            // Every missing value must look the same.
+            let v = if v.is_nan() { f64::NAN } else { *v };
+            h.update(v.to_bits().to_le_bytes());
         }
         hex(&h.finalize())
     }

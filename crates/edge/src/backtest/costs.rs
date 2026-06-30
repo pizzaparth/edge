@@ -15,10 +15,9 @@ pub struct Costs {
 }
 
 impl Costs {
-    /// `price` is the close used for the value of daily volume.
     pub fn new(market: &Market, spec: &Spec) -> Costs {
         let mut out = Costs { rate: spec.cost, impact: 0.0, volatility: vec![], money: vec![] };
-        let Some(volume) = market.volume.filter(|_| spec.impact > 0.0) else {
+        let Some((price, volume)) = market.traded.filter(|_| spec.impact > 0.0) else {
             return out;
         };
         let days = market.days;
@@ -27,7 +26,7 @@ impl Costs {
         out.money = vec![0.0; market.close.len()];
         let returns = daily_returns(market.close, days);
         let dollars = |i: usize| {
-            let v = market.close[i] * volume[i];
+            let v = price[i] * volume[i];
             if v.is_nan() { 0.0 } else { v }
         };
         // Averages over the 20 days before the trade, so that the day itself is not used.

@@ -96,6 +96,10 @@ impl Ledger {
         self.cash += amount;
         self.dividends += amount;
         self.profit[asset] += amount;
+        // The share is worth less by what it paid. This matters until the next price arrives.
+        if self.price[asset] > cash {
+            self.mark(asset, self.price[asset] - cash);
+        }
     }
 
     fn borrow(&mut self, rate: f64) {

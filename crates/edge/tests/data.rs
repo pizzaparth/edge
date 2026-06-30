@@ -1,6 +1,6 @@
 //! Data import, cleaning, calendars, and the simulator.
 
-use edge::data::build::{AssetInput, IssueKind, Options, build};
+use edge::data::build::{AssetInput, IssueKind, Options, Rules, build};
 use edge::data::calendar::*;
 use edge::data::macros::{bond_price, load};
 use edge::data::panel::returns_of;
@@ -101,7 +101,10 @@ fn corporate_actions() {
 fn two(second: &[f64]) -> Dataset {
     let first: Vec<f64> = (1..=12).map(f64::from).collect();
     let asset = |s: &str, v: &[f64]| AssetInput::new(s, s, Class::Other, closes(v));
-    let options = Options { max_fill: 3, ..Options::new("x", Source::Import, &CLOSE) };
+    let options = Options {
+        rules: Rules { max_fill: 3, ..Rules::default() },
+        ..Options::new("x", Source::Import, &CLOSE)
+    };
     build(vec![asset("A", &first), asset("B", second)], options).unwrap()
 }
 
@@ -224,4 +227,72 @@ fn a_slice_hides_the_future() {
     assert!(short.delisted.iter().all(|d| *d < 800));
     assert!(short.actions.iter().all(|a| a.day < 800));
     assert_eq!(short.prices(3), &p.prices(3)[..800]);
+}
+
+/// Every input that can change a result must change the fingerprint. `quoted` was once left out,
+/// although the event-driven backtest trades at quoted prices.
+#[test]
+fn the_fingerprint_covers_every_input() {
+    let p = simulate(&Simulation { seed: 5, assets: 6, years: 3.0, ..Default::default() }).panel;
+    let original = p.hash();
+    let close = p.columns.iter().position(|c| c.name == "close").unwrap();
+    type Change = (&'static str, Box<dyn Fn(&mut Panel)>);
+    let changes: Vec<Change> = vec![
+        ("adjusted price", Box::new(move |p| p.columns[close].data[700] *= 1.0 + 1e-15)),
+        (
+            "quoted price",
+            Box::new(move |p| p.columns[close].quoted.as_mut().unwrap()[700] *= 1.0 + 1e-15),
+        ),
+        ("missing quote", Box::new(move |p| p.columns[close].quoted.as_mut().unwrap()[7] = X)),
+        ("no quotes", Box::new(move |p| p.columns[close].quoted = None)),
+        ("unit", Box::new(|p| p.columns[4].unit = Unit::Number)),
+        ("column name", Box::new(|p| p.columns[4].name = "shares".into())),
+        ("column order", Box::new(|p| p.columns.swap(0, 1))),
+        ("a column less", Box::new(|p| p.columns.truncate(4))),
+        ("calendar", Box::new(|p| *p.days.last_mut().unwrap() += 1)),
+        ("real price", Box::new(|p| p.fresh[10] ^= 1)),
+        ("end of trading", Box::new(|p| p.delisted[2] = 300)),
+        ("size of an action", Box::new(|p| p.actions[0].value *= 1.0 + 1e-15)),
+        ("day of an action", Box::new(|p| p.actions[0].day += 1)),
+        ("an action less", Box::new(|p| p.actions.truncate(p.actions.len() - 1))),
+        ("asset class", Box::new(|p| p.assets[0].class = Class::Other)),
+        ("symbol", Box::new(|p| p.assets[0].symbol = "Z".into())),
+        ("source", Box::new(|p| p.source = Source::Import)),
+        ("longest gap", Box::new(|p| p.rules.max_fill += 1)),
+        ("coverage rule", Box::new(|p| p.rules.min_coverage = 0.1)),
+        ("version of the rules", Box::new(|p| p.rules.version += 1)),
+    ];
+    let mut seen = std::collections::HashSet::from([original.clone()]);
+    for (what, change) in changes {
+        let mut copy = p.clone();
+        change(&mut copy);
+        assert!(seen.insert(copy.hash()), "{what} is not part of the fingerprint");
+    }
+    // The name and the notes are for people.
+    let mut copy = p.clone();
+    copy.name = "Another name".into();
+    copy.notes.clear();
+    assert_eq!(copy.hash(), original);
+}
+
+/// The price repeated over a gap must follow a split or dividend inside the gap.
+#[test]
+fn actions_on_days_without_a_price() {
+    let start = day("2024-01-01");
+    let load = |a: &[f64], actions: &[(i32, ActionKind, f64)]| {
+        let mut first = AssetInput::new("A", "A", Class::Equity, closes(a));
+        first.actions = actions.iter().map(|x| (start + x.0, x.1, x.2)).collect();
+        let second = AssetInput::new("B", "B", Class::Equity, closes(&[1.0; 6]));
+        build(vec![first, second], Options::new("x", Source::Import, &CLOSE)).unwrap()
+    };
+    let split = load(&[10.0, 10.0, X, X, 5.0, 5.5], &[(2, ActionKind::Split, 2.0)]).panel;
+    same(&split.quotes().close[..6], &[10.0, 10.0, 5.0, 5.0, 5.0, 5.5]);
+    same(split.prices(0), &[10.0, 10.0, 10.0, 10.0, 10.0, 11.0]);
+    let paid = load(&[10.0, 10.0, X, X, 8.0, 8.8], &[(3, ActionKind::Dividend, 2.0)]).panel;
+    same(&paid.quotes().close[..6], &[10.0, 10.0, 10.0, 8.0, 8.0, 8.8]);
+    same(paid.prices(0), &[10.0, 10.0, 10.0, 10.0, 10.0, 11.0]);
+    // A dividend as large as the price can only be a mistake.
+    let absurd = load(&[10.0; 6], &[(3, ActionKind::Dividend, 10.0)]);
+    assert!(absurd.panel.actions.is_empty());
+    assert_eq!(absurd.issues[0].kind, IssueKind::Dividend);
 }

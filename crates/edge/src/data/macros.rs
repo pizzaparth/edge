@@ -1,6 +1,6 @@
 //! The bundled macro dataset: currencies, energy, and Treasury bonds.
 
-use super::build::{AssetInput, Dataset, Options, build};
+use super::build::{AssetInput, Dataset, Options, Rules, build};
 use super::panel::{Class, Source, Unit};
 use super::{csv, date};
 use crate::math::fp::pow;
@@ -103,7 +103,7 @@ pub fn load(text: &str) -> Result<Dataset> {
     build(
         inputs,
         Options {
-            min_coverage: 0.5,
+            rules: Rules { min_coverage: 0.5, ..Rules::default() },
             notes: NOTES.map(String::from).to_vec(),
             ..Options::new(
                 "Currencies, energy, and bonds",
