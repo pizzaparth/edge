@@ -1,0 +1,206 @@
+{
+  "assets": 13,
+  "dataset": "3facfa78f4140838ab94312ef622a74dfd238eaf37637cdf81fdf7f62a52cdfd",
+  "days": 6463,
+  "rule": {
+    "checks": [
+      {
+        "finding": "Nothing changed when the data was cut at 4 different days.",
+        "id": "causality",
+        "status": "pass"
+      },
+      {
+        "finding": "Sharpe is 1.11 before costs, 0.98 after, and 0.85 at double cost. It trades 27 times its value each year.",
+        "id": "costs",
+        "status": "pass"
+      },
+      {
+        "finding": "With a single attempt, a Sharpe of 0.98 beats zero with 100% confidence.",
+        "id": "luck",
+        "status": "pass"
+      },
+      {
+        "finding": "This needs the results of at least ten attempts from a search.",
+        "id": "selection",
+        "status": "skip"
+      },
+      {
+        "finding": "This needs the results of at least ten attempts from a search.",
+        "id": "multiple",
+        "status": "skip"
+      },
+      {
+        "finding": "From 1993-11-10, Sharpe is 0.40, against 0.98 before.",
+        "id": "locked",
+        "status": "pass"
+      },
+      {
+        "finding": "It lost money in 1 of 7 slices: turbulent markets.",
+        "id": "regimes",
+        "status": "warn"
+      },
+      {
+        "finding": "The choice of settings was repeated at 5 earlier dates. In the years after each choice, Sharpe is 0.82, which is above zero with 100% confidence.",
+        "id": "rolling",
+        "status": "pass"
+      },
+      {
+        "finding": "Across 2 nearby versions the typical Sharpe is 1.04. The worst changes 150 to 180 and gives 0.97.",
+        "id": "settings",
+        "status": "pass"
+      },
+      {
+        "finding": "On random wrong dates the typical Sharpe before costs is -0.04, against 1.11 on the right ones (p = 0.02).",
+        "id": "timing",
+        "status": "pass"
+      },
+      {
+        "finding": "Known factors explain 47% of its moves, mostly \"12-month trend\". The rest earns 1.9% a year (t = 1.0).",
+        "id": "factors",
+        "status": "warn"
+      },
+      {
+        "finding": "No asset stopped trading. The list was chosen with hindsight, which can flatter results.",
+        "id": "survivorship",
+        "status": "warn"
+      },
+      {
+        "finding": "A Sharpe of 0.98 needs 2.9 years to stand out from zero. There are 19.9, with 17,069 trades.",
+        "id": "evidence",
+        "status": "pass"
+      }
+    ],
+    "decades": [
+      {
+        "from": 1973,
+        "sharpe": 1.36,
+        "to": 1979
+      },
+      {
+        "from": 1980,
+        "sharpe": 0.98,
+        "to": 1989
+      },
+      {
+        "from": 1990,
+        "sharpe": 0.39,
+        "to": 1998
+      }
+    ],
+    "family": null,
+    "later": 0.4,
+    "locked": "1993-11-10",
+    "research": 0.98,
+    "resultHash": "0a365bb941cbadfa3ea787ee3f1ead633bd9762b91d2573f8a10018c7538fcfd",
+    "source": "strategy \"150-day average\"\nbecause \"Central banks and slow money made currencies trend.\"\n\nsignal sign(close / mean(close, 150) - 1)\n\nportfolio {\n  weights equal\n  volatility 10%\n  rebalance weekly\n  cost 5bps\n}\n",
+    "summary": "No check could reject it. That is not a promise about the future.",
+    "verdict": "survives"
+  },
+  "search": {
+    "checks": [
+      {
+        "finding": "Nothing changed when the data was cut at 4 different days.",
+        "id": "causality",
+        "status": "pass"
+      },
+      {
+        "finding": "Sharpe is 1.48 before costs, 1.28 after, and 1.09 at double cost. It trades 44 times its value each year.",
+        "id": "costs",
+        "status": "pass"
+      },
+      {
+        "finding": "The 2,000 attempts are related, and count as 1,380. The best of 1,380 random strategies would reach a Sharpe near 0.74. This one has 1.28, which beats luck with 99% confidence.",
+        "id": "luck",
+        "status": "pass"
+      },
+      {
+        "finding": "The winner fell into the worse half of all attempts in 22% of 924 splits.",
+        "id": "selection",
+        "status": "warn"
+      },
+      {
+        "finding": "The best attempt has p = 0.002 by the superior predictive ability test. This one has p = 0.002.",
+        "id": "multiple",
+        "status": "pass"
+      },
+      {
+        "finding": "From 1993-11-10, Sharpe is 0.10, against 1.28 before.",
+        "id": "locked",
+        "status": "warn"
+      },
+      {
+        "finding": "It made money in all 7 slices. The best quarter of the data gave 34% of the profit.",
+        "id": "regimes",
+        "status": "pass"
+      },
+      {
+        "finding": "The whole search was repeated at 5 earlier dates. In the years after each choice, Sharpe is 1.04, which is above zero with 100% confidence.",
+        "id": "rolling",
+        "status": "pass"
+      },
+      {
+        "finding": "Across 4 nearby versions the typical Sharpe is 1.23. The worst changes 21 to 17 and gives 1.14.",
+        "id": "settings",
+        "status": "pass"
+      },
+      {
+        "finding": "On random wrong dates the typical Sharpe before costs is 0.02, against 1.48 on the right ones (p = 0.02).",
+        "id": "timing",
+        "status": "pass"
+      },
+      {
+        "finding": "Known factors explain 32% of its moves, mostly \"one-week reversal\". The rest earns 7.3% a year (t = 3.4).",
+        "id": "factors",
+        "status": "pass"
+      },
+      {
+        "finding": "No asset stopped trading. The list was chosen with hindsight, which can flatter results.",
+        "id": "survivorship",
+        "status": "warn"
+      },
+      {
+        "finding": "A Sharpe of 1.28 needs 1.7 years to stand out from zero. There are 20.3, with 17,303 trades.",
+        "id": "evidence",
+        "status": "pass"
+      }
+    ],
+    "decades": [
+      {
+        "from": 1973,
+        "sharpe": 1.52,
+        "to": 1979
+      },
+      {
+        "from": 1980,
+        "sharpe": 1.23,
+        "to": 1989
+      },
+      {
+        "from": 1990,
+        "sharpe": 0.47,
+        "to": 1998
+      }
+    ],
+    "family": "season",
+    "later": 0.1,
+    "locked": "1993-11-10",
+    "research": 1.28,
+    "resultHash": "39b121724b4e1fe7711d6f014ccbdcc3d896aa31fe68d5b0f793d12d17f76a17",
+    "source": "strategy \"Seasonality 207\"\nbecause \"Some flows repeat every year, such as harvests, heating demand, and tax dates.\"\n\nsignal ema(returns(close, 21), 5)\n\nportfolio {\n  weights proportional\n  volatility 10%\n  rebalance weekly\n  cost 5bps\n}\n",
+    "summary": "Nothing rules it out, but there are doubts: the search picks real winners, works on locked data.",
+    "verdict": "inconclusive"
+  },
+  "shuffled": {
+    "markets": 200,
+    "naive": {
+      "high": 0.25,
+      "low": 0.1417,
+      "share": 0.19
+    },
+    "survives": {
+      "high": 0.0188,
+      "low": 0.0,
+      "share": 0.0
+    }
+  }
+}

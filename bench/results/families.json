@@ -1,0 +1,2616 @@
+{
+  "budget": 150,
+  "families": [
+    {
+      "honest": true,
+      "name": "Independent normal returns",
+      "rows": [
+        {
+          "alone": {
+            "best": {
+              "high": 0.0875,
+              "low": 0.0558,
+              "share": 0.07
+            },
+            "bootstrap": {
+              "high": 0.0471,
+              "low": 0.0244,
+              "share": 0.034
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.5598,
+              "low": 0.498,
+              "share": 0.529
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "inconclusive": {
+            "high": 0.0056,
+            "low": 0.0002,
+            "share": 0.001
+          },
+          "later": -0.116,
+          "markets": 1000,
+          "naive": {
+            "high": 0.5598,
+            "low": 0.498,
+            "share": 0.529
+          },
+          "sharpe": 0.641,
+          "strength": 0.0,
+          "survives": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "verdict": {
+            "best": {
+              "high": 0.0056,
+              "low": 0.0002,
+              "share": 0.001
+            },
+            "bootstrap": {
+              "high": 0.0056,
+              "low": 0.0002,
+              "share": 0.001
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.0073,
+              "low": 0.0005,
+              "share": 0.002
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "withoutRolling": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "withoutWarning": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 0.9221,
+              "low": 0.8334,
+              "share": 0.885
+            },
+            "bootstrap": {
+              "high": 0.8843,
+              "low": 0.7829,
+              "share": 0.84
+            },
+            "effective": {
+              "high": 0.6463,
+              "low": 0.5107,
+              "share": 0.58
+            },
+            "none": {
+              "high": 0.9922,
+              "low": 0.9497,
+              "share": 0.98
+            },
+            "raw": {
+              "high": 0.6415,
+              "low": 0.5057,
+              "share": 0.575
+            }
+          },
+          "inconclusive": {
+            "high": 0.2336,
+            "low": 0.1286,
+            "share": 0.175
+          },
+          "later": 1.73,
+          "markets": 200,
+          "naive": {
+            "high": 0.9922,
+            "low": 0.9497,
+            "share": 0.98
+          },
+          "sharpe": 1.935,
+          "strength": 0.03,
+          "survives": {
+            "high": 0.5931,
+            "low": 0.456,
+            "share": 0.525
+          },
+          "verdict": {
+            "best": {
+              "high": 0.7221,
+              "low": 0.5919,
+              "share": 0.66
+            },
+            "bootstrap": {
+              "high": 0.7174,
+              "low": 0.5868,
+              "share": 0.655
+            },
+            "effective": {
+              "high": 0.5931,
+              "low": 0.456,
+              "share": 0.525
+            },
+            "none": {
+              "high": 0.7268,
+              "low": 0.597,
+              "share": 0.665
+            },
+            "raw": {
+              "high": 0.5882,
+              "low": 0.451,
+              "share": 0.52
+            }
+          },
+          "withoutRolling": {
+            "high": 0.5931,
+            "low": 0.456,
+            "share": 0.525
+          },
+          "withoutWarning": {
+            "high": 0.5931,
+            "low": 0.456,
+            "share": 0.525
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "bootstrap": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "effective": {
+              "high": 0.9973,
+              "low": 0.9643,
+              "share": 0.99
+            },
+            "none": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "raw": {
+              "high": 0.9973,
+              "low": 0.9643,
+              "share": 0.99
+            }
+          },
+          "inconclusive": {
+            "high": 0.0503,
+            "low": 0.0078,
+            "share": 0.02
+          },
+          "later": 4.544,
+          "markets": 200,
+          "naive": {
+            "high": 1.0,
+            "low": 0.9812,
+            "share": 1.0
+          },
+          "sharpe": 4.634,
+          "strength": 0.06,
+          "survives": {
+            "high": 0.9922,
+            "low": 0.9497,
+            "share": 0.98
+          },
+          "verdict": {
+            "best": {
+              "high": 0.9973,
+              "low": 0.9643,
+              "share": 0.99
+            },
+            "bootstrap": {
+              "high": 0.9973,
+              "low": 0.9643,
+              "share": 0.99
+            },
+            "effective": {
+              "high": 0.9922,
+              "low": 0.9497,
+              "share": 0.98
+            },
+            "none": {
+              "high": 0.9973,
+              "low": 0.9643,
+              "share": 0.99
+            },
+            "raw": {
+              "high": 0.9922,
+              "low": 0.9497,
+              "share": 0.98
+            }
+          },
+          "withoutRolling": {
+            "high": 0.9922,
+            "low": 0.9497,
+            "share": 0.98
+          },
+          "withoutWarning": {
+            "high": 0.9922,
+            "low": 0.9497,
+            "share": 0.98
+          }
+        }
+      ]
+    },
+    {
+      "honest": true,
+      "name": "Heavy tails",
+      "rows": [
+        {
+          "alone": {
+            "best": {
+              "high": 0.093,
+              "low": 0.0603,
+              "share": 0.075
+            },
+            "bootstrap": {
+              "high": 0.0631,
+              "low": 0.0364,
+              "share": 0.048
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.5786,
+              "low": 0.517,
+              "share": 0.548
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "inconclusive": {
+            "high": 0.0088,
+            "low": 0.001,
+            "share": 0.003
+          },
+          "later": -0.153,
+          "markets": 1000,
+          "naive": {
+            "high": 0.5786,
+            "low": 0.517,
+            "share": 0.548
+          },
+          "sharpe": 0.652,
+          "strength": 0.0,
+          "survives": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "verdict": {
+            "best": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "bootstrap": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "withoutRolling": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "withoutWarning": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 0.8843,
+              "low": 0.7829,
+              "share": 0.84
+            },
+            "bootstrap": {
+              "high": 0.8229,
+              "low": 0.7069,
+              "share": 0.77
+            },
+            "effective": {
+              "high": 0.598,
+              "low": 0.4609,
+              "share": 0.53
+            },
+            "none": {
+              "high": 0.9949,
+              "low": 0.9568,
+              "share": 0.985
+            },
+            "raw": {
+              "high": 0.5882,
+              "low": 0.451,
+              "share": 0.52
+            }
+          },
+          "inconclusive": {
+            "high": 0.2005,
+            "low": 0.1029,
+            "share": 0.145
+          },
+          "later": 1.626,
+          "markets": 200,
+          "naive": {
+            "high": 0.9949,
+            "low": 0.9568,
+            "share": 0.985
+          },
+          "sharpe": 1.885,
+          "strength": 0.03,
+          "survives": {
+            "high": 0.5539,
+            "low": 0.4167,
+            "share": 0.485
+          },
+          "verdict": {
+            "best": {
+              "high": 0.6606,
+              "low": 0.5258,
+              "share": 0.595
+            },
+            "bootstrap": {
+              "high": 0.6511,
+              "low": 0.5157,
+              "share": 0.585
+            },
+            "effective": {
+              "high": 0.5539,
+              "low": 0.4167,
+              "share": 0.485
+            },
+            "none": {
+              "high": 0.6606,
+              "low": 0.5258,
+              "share": 0.595
+            },
+            "raw": {
+              "high": 0.544,
+              "low": 0.4069,
+              "share": 0.475
+            }
+          },
+          "withoutRolling": {
+            "high": 0.5539,
+            "low": 0.4167,
+            "share": 0.485
+          },
+          "withoutWarning": {
+            "high": 0.5539,
+            "low": 0.4167,
+            "share": 0.485
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "bootstrap": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "effective": {
+              "high": 0.9973,
+              "low": 0.9643,
+              "share": 0.99
+            },
+            "none": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "raw": {
+              "high": 0.9973,
+              "low": 0.9643,
+              "share": 0.99
+            }
+          },
+          "inconclusive": {
+            "high": 0.0705,
+            "low": 0.0171,
+            "share": 0.035
+          },
+          "later": 4.517,
+          "markets": 200,
+          "naive": {
+            "high": 1.0,
+            "low": 0.9812,
+            "share": 1.0
+          },
+          "sharpe": 4.541,
+          "strength": 0.06,
+          "survives": {
+            "high": 0.9829,
+            "low": 0.9295,
+            "share": 0.965
+          },
+          "verdict": {
+            "best": {
+              "high": 0.9862,
+              "low": 0.9361,
+              "share": 0.97
+            },
+            "bootstrap": {
+              "high": 0.9862,
+              "low": 0.9361,
+              "share": 0.97
+            },
+            "effective": {
+              "high": 0.9829,
+              "low": 0.9295,
+              "share": 0.965
+            },
+            "none": {
+              "high": 0.9862,
+              "low": 0.9361,
+              "share": 0.97
+            },
+            "raw": {
+              "high": 0.9829,
+              "low": 0.9295,
+              "share": 0.965
+            }
+          },
+          "withoutRolling": {
+            "high": 0.9862,
+            "low": 0.9361,
+            "share": 0.97
+          },
+          "withoutWarning": {
+            "high": 0.9829,
+            "low": 0.9295,
+            "share": 0.965
+          }
+        }
+      ]
+    },
+    {
+      "honest": true,
+      "name": "Volatility clustering",
+      "rows": [
+        {
+          "alone": {
+            "best": {
+              "high": 0.1234,
+              "low": 0.0857,
+              "share": 0.103
+            },
+            "bootstrap": {
+              "high": 0.0798,
+              "low": 0.0495,
+              "share": 0.063
+            },
+            "effective": {
+              "high": 0.0073,
+              "low": 0.0005,
+              "share": 0.002
+            },
+            "none": {
+              "high": 0.5796,
+              "low": 0.518,
+              "share": 0.549
+            },
+            "raw": {
+              "high": 0.0073,
+              "low": 0.0005,
+              "share": 0.002
+            }
+          },
+          "inconclusive": {
+            "high": 0.0117,
+            "low": 0.0021,
+            "share": 0.005
+          },
+          "later": -0.126,
+          "markets": 1000,
+          "naive": {
+            "high": 0.5796,
+            "low": 0.518,
+            "share": 0.549
+          },
+          "sharpe": 0.66,
+          "strength": 0.0,
+          "survives": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "verdict": {
+            "best": {
+              "high": 0.0088,
+              "low": 0.001,
+              "share": 0.003
+            },
+            "bootstrap": {
+              "high": 0.0073,
+              "low": 0.0005,
+              "share": 0.002
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.0073,
+              "low": 0.0005,
+              "share": 0.002
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "withoutRolling": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "withoutWarning": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 0.8971,
+              "low": 0.7995,
+              "share": 0.855
+            },
+            "bootstrap": {
+              "high": 0.8094,
+              "low": 0.691,
+              "share": 0.755
+            },
+            "effective": {
+              "high": 0.6415,
+              "low": 0.5057,
+              "share": 0.575
+            },
+            "none": {
+              "high": 0.9862,
+              "low": 0.9361,
+              "share": 0.97
+            },
+            "raw": {
+              "high": 0.6367,
+              "low": 0.5007,
+              "share": 0.57
+            }
+          },
+          "inconclusive": {
+            "high": 0.1552,
+            "low": 0.0697,
+            "share": 0.105
+          },
+          "later": 1.532,
+          "markets": 200,
+          "naive": {
+            "high": 0.9862,
+            "low": 0.9361,
+            "share": 0.97
+          },
+          "sharpe": 1.816,
+          "strength": 0.03,
+          "survives": {
+            "high": 0.5931,
+            "low": 0.456,
+            "share": 0.525
+          },
+          "verdict": {
+            "best": {
+              "high": 0.6939,
+              "low": 0.5612,
+              "share": 0.63
+            },
+            "bootstrap": {
+              "high": 0.6654,
+              "low": 0.5308,
+              "share": 0.6
+            },
+            "effective": {
+              "high": 0.5931,
+              "low": 0.456,
+              "share": 0.525
+            },
+            "none": {
+              "high": 0.6986,
+              "low": 0.5663,
+              "share": 0.635
+            },
+            "raw": {
+              "high": 0.5882,
+              "low": 0.451,
+              "share": 0.52
+            }
+          },
+          "withoutRolling": {
+            "high": 0.6028,
+            "low": 0.4659,
+            "share": 0.535
+          },
+          "withoutWarning": {
+            "high": 0.5931,
+            "low": 0.456,
+            "share": 0.525
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "bootstrap": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "effective": {
+              "high": 0.9973,
+              "low": 0.9643,
+              "share": 0.99
+            },
+            "none": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "raw": {
+              "high": 0.9973,
+              "low": 0.9643,
+              "share": 0.99
+            }
+          },
+          "inconclusive": {
+            "high": 0.0572,
+            "low": 0.0107,
+            "share": 0.025
+          },
+          "later": 4.272,
+          "markets": 200,
+          "naive": {
+            "high": 1.0,
+            "low": 0.9812,
+            "share": 1.0
+          },
+          "sharpe": 4.381,
+          "strength": 0.06,
+          "survives": {
+            "high": 0.9829,
+            "low": 0.9295,
+            "share": 0.965
+          },
+          "verdict": {
+            "best": {
+              "high": 0.9893,
+              "low": 0.9428,
+              "share": 0.975
+            },
+            "bootstrap": {
+              "high": 0.9893,
+              "low": 0.9428,
+              "share": 0.975
+            },
+            "effective": {
+              "high": 0.9829,
+              "low": 0.9295,
+              "share": 0.965
+            },
+            "none": {
+              "high": 0.9893,
+              "low": 0.9428,
+              "share": 0.975
+            },
+            "raw": {
+              "high": 0.9829,
+              "low": 0.9295,
+              "share": 0.965
+            }
+          },
+          "withoutRolling": {
+            "high": 0.9829,
+            "low": 0.9295,
+            "share": 0.965
+          },
+          "withoutWarning": {
+            "high": 0.9829,
+            "low": 0.9295,
+            "share": 0.965
+          }
+        }
+      ]
+    },
+    {
+      "honest": true,
+      "name": "Autocorrelated prices",
+      "rows": [
+        {
+          "alone": {
+            "best": {
+              "high": 0.0952,
+              "low": 0.062,
+              "share": 0.077
+            },
+            "bootstrap": {
+              "high": 0.0619,
+              "low": 0.0355,
+              "share": 0.047
+            },
+            "effective": {
+              "high": 0.0088,
+              "low": 0.001,
+              "share": 0.003
+            },
+            "none": {
+              "high": 0.6447,
+              "low": 0.5845,
+              "share": 0.615
+            },
+            "raw": {
+              "high": 0.0073,
+              "low": 0.0005,
+              "share": 0.002
+            }
+          },
+          "inconclusive": {
+            "high": 0.017,
+            "low": 0.0047,
+            "share": 0.009
+          },
+          "later": -0.123,
+          "markets": 1000,
+          "naive": {
+            "high": 0.6447,
+            "low": 0.5845,
+            "share": 0.615
+          },
+          "sharpe": 0.704,
+          "strength": 0.0,
+          "survives": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "verdict": {
+            "best": {
+              "high": 0.0102,
+              "low": 0.0016,
+              "share": 0.004
+            },
+            "bootstrap": {
+              "high": 0.0073,
+              "low": 0.0005,
+              "share": 0.002
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.0102,
+              "low": 0.0016,
+              "share": 0.004
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "withoutRolling": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "withoutWarning": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 0.918,
+              "low": 0.8277,
+              "share": 0.88
+            },
+            "bootstrap": {
+              "high": 0.8274,
+              "low": 0.7123,
+              "share": 0.775
+            },
+            "effective": {
+              "high": 0.6606,
+              "low": 0.5258,
+              "share": 0.595
+            },
+            "none": {
+              "high": 0.9949,
+              "low": 0.9568,
+              "share": 0.985
+            },
+            "raw": {
+              "high": 0.6606,
+              "low": 0.5258,
+              "share": 0.595
+            }
+          },
+          "inconclusive": {
+            "high": 0.25,
+            "low": 0.1417,
+            "share": 0.19
+          },
+          "later": 1.729,
+          "markets": 200,
+          "naive": {
+            "high": 0.9949,
+            "low": 0.9568,
+            "share": 0.985
+          },
+          "sharpe": 2.033,
+          "strength": 0.03,
+          "survives": {
+            "high": 0.5833,
+            "low": 0.4461,
+            "share": 0.515
+          },
+          "verdict": {
+            "best": {
+              "high": 0.7127,
+              "low": 0.5816,
+              "share": 0.65
+            },
+            "bootstrap": {
+              "high": 0.6749,
+              "low": 0.5409,
+              "share": 0.61
+            },
+            "effective": {
+              "high": 0.5833,
+              "low": 0.4461,
+              "share": 0.515
+            },
+            "none": {
+              "high": 0.7174,
+              "low": 0.5868,
+              "share": 0.655
+            },
+            "raw": {
+              "high": 0.5833,
+              "low": 0.4461,
+              "share": 0.515
+            }
+          },
+          "withoutRolling": {
+            "high": 0.5931,
+            "low": 0.456,
+            "share": 0.525
+          },
+          "withoutWarning": {
+            "high": 0.5833,
+            "low": 0.4461,
+            "share": 0.515
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "bootstrap": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "effective": {
+              "high": 0.9991,
+              "low": 0.9722,
+              "share": 0.995
+            },
+            "none": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "raw": {
+              "high": 0.9991,
+              "low": 0.9722,
+              "share": 0.995
+            }
+          },
+          "inconclusive": {
+            "high": 0.0503,
+            "low": 0.0078,
+            "share": 0.02
+          },
+          "later": 4.747,
+          "markets": 200,
+          "naive": {
+            "high": 1.0,
+            "low": 0.9812,
+            "share": 1.0
+          },
+          "sharpe": 4.952,
+          "strength": 0.06,
+          "survives": {
+            "high": 0.9922,
+            "low": 0.9497,
+            "share": 0.98
+          },
+          "verdict": {
+            "best": {
+              "high": 0.9949,
+              "low": 0.9568,
+              "share": 0.985
+            },
+            "bootstrap": {
+              "high": 0.9949,
+              "low": 0.9568,
+              "share": 0.985
+            },
+            "effective": {
+              "high": 0.9922,
+              "low": 0.9497,
+              "share": 0.98
+            },
+            "none": {
+              "high": 0.9949,
+              "low": 0.9568,
+              "share": 0.985
+            },
+            "raw": {
+              "high": 0.9922,
+              "low": 0.9497,
+              "share": 0.98
+            }
+          },
+          "withoutRolling": {
+            "high": 0.9922,
+            "low": 0.9497,
+            "share": 0.98
+          },
+          "withoutWarning": {
+            "high": 0.9922,
+            "low": 0.9497,
+            "share": 0.98
+          }
+        }
+      ]
+    },
+    {
+      "honest": true,
+      "name": "One dominant factor",
+      "rows": [
+        {
+          "alone": {
+            "best": {
+              "high": 0.0864,
+              "low": 0.0549,
+              "share": 0.069
+            },
+            "bootstrap": {
+              "high": 0.0586,
+              "low": 0.0329,
+              "share": 0.044
+            },
+            "effective": {
+              "high": 0.0056,
+              "low": 0.0002,
+              "share": 0.001
+            },
+            "none": {
+              "high": 0.5855,
+              "low": 0.524,
+              "share": 0.555
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "inconclusive": {
+            "high": 0.0088,
+            "low": 0.001,
+            "share": 0.003
+          },
+          "later": -0.064,
+          "markets": 1000,
+          "naive": {
+            "high": 0.5855,
+            "low": 0.524,
+            "share": 0.555
+          },
+          "sharpe": 0.65,
+          "strength": 0.0,
+          "survives": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "verdict": {
+            "best": {
+              "high": 0.0088,
+              "low": 0.001,
+              "share": 0.003
+            },
+            "bootstrap": {
+              "high": 0.0073,
+              "low": 0.0005,
+              "share": 0.002
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.0102,
+              "low": 0.0016,
+              "share": 0.004
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "withoutRolling": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "withoutWarning": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 0.6939,
+              "low": 0.5612,
+              "share": 0.63
+            },
+            "bootstrap": {
+              "high": 0.6511,
+              "low": 0.5157,
+              "share": 0.585
+            },
+            "effective": {
+              "high": 0.5588,
+              "low": 0.4216,
+              "share": 0.49
+            },
+            "none": {
+              "high": 0.9502,
+              "low": 0.874,
+              "share": 0.92
+            },
+            "raw": {
+              "high": 0.5588,
+              "low": 0.4216,
+              "share": 0.49
+            }
+          },
+          "inconclusive": {
+            "high": 0.1319,
+            "low": 0.0537,
+            "share": 0.085
+          },
+          "later": 1.244,
+          "markets": 200,
+          "naive": {
+            "high": 0.9502,
+            "low": 0.874,
+            "share": 0.92
+          },
+          "sharpe": 1.58,
+          "strength": 0.03,
+          "survives": {
+            "high": 0.5192,
+            "low": 0.3826,
+            "share": 0.45
+          },
+          "verdict": {
+            "best": {
+              "high": 0.549,
+              "low": 0.4118,
+              "share": 0.48
+            },
+            "bootstrap": {
+              "high": 0.549,
+              "low": 0.4118,
+              "share": 0.48
+            },
+            "effective": {
+              "high": 0.5192,
+              "low": 0.3826,
+              "share": 0.45
+            },
+            "none": {
+              "high": 0.5539,
+              "low": 0.4167,
+              "share": 0.485
+            },
+            "raw": {
+              "high": 0.5192,
+              "low": 0.3826,
+              "share": 0.45
+            }
+          },
+          "withoutRolling": {
+            "high": 0.5192,
+            "low": 0.3826,
+            "share": 0.45
+          },
+          "withoutWarning": {
+            "high": 0.5192,
+            "low": 0.3826,
+            "share": 0.45
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 0.9973,
+              "low": 0.9643,
+              "share": 0.99
+            },
+            "bootstrap": {
+              "high": 0.9949,
+              "low": 0.9568,
+              "share": 0.985
+            },
+            "effective": {
+              "high": 0.9463,
+              "low": 0.8681,
+              "share": 0.915
+            },
+            "none": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "raw": {
+              "high": 0.9463,
+              "low": 0.8681,
+              "share": 0.915
+            }
+          },
+          "inconclusive": {
+            "high": 0.12,
+            "low": 0.046,
+            "share": 0.075
+          },
+          "later": 3.984,
+          "markets": 200,
+          "naive": {
+            "high": 1.0,
+            "low": 0.9812,
+            "share": 1.0
+          },
+          "sharpe": 4.102,
+          "strength": 0.06,
+          "survives": {
+            "high": 0.9303,
+            "low": 0.8448,
+            "share": 0.895
+          },
+          "verdict": {
+            "best": {
+              "high": 0.9726,
+              "low": 0.9104,
+              "share": 0.95
+            },
+            "bootstrap": {
+              "high": 0.9726,
+              "low": 0.9104,
+              "share": 0.95
+            },
+            "effective": {
+              "high": 0.9303,
+              "low": 0.8448,
+              "share": 0.895
+            },
+            "none": {
+              "high": 0.9726,
+              "low": 0.9104,
+              "share": 0.95
+            },
+            "raw": {
+              "high": 0.9303,
+              "low": 0.8448,
+              "share": 0.895
+            }
+          },
+          "withoutRolling": {
+            "high": 0.9343,
+            "low": 0.8506,
+            "share": 0.9
+          },
+          "withoutWarning": {
+            "high": 0.9303,
+            "low": 0.8448,
+            "share": 0.895
+          }
+        }
+      ]
+    },
+    {
+      "honest": true,
+      "name": "Regime changes",
+      "rows": [
+        {
+          "alone": {
+            "best": {
+              "high": 0.0831,
+              "low": 0.0522,
+              "share": 0.066
+            },
+            "bootstrap": {
+              "high": 0.0517,
+              "low": 0.0278,
+              "share": 0.038
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.5647,
+              "low": 0.503,
+              "share": 0.534
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "inconclusive": {
+            "high": 0.0102,
+            "low": 0.0016,
+            "share": 0.004
+          },
+          "later": -0.068,
+          "markets": 1000,
+          "naive": {
+            "high": 0.5647,
+            "low": 0.503,
+            "share": 0.534
+          },
+          "sharpe": 0.639,
+          "strength": 0.0,
+          "survives": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "verdict": {
+            "best": {
+              "high": 0.0088,
+              "low": 0.001,
+              "share": 0.003
+            },
+            "bootstrap": {
+              "high": 0.0056,
+              "low": 0.0002,
+              "share": 0.001
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.0102,
+              "low": 0.0016,
+              "share": 0.004
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "withoutRolling": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "withoutWarning": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 0.8671,
+              "low": 0.7609,
+              "share": 0.82
+            },
+            "bootstrap": {
+              "high": 0.8139,
+              "low": 0.6963,
+              "share": 0.76
+            },
+            "effective": {
+              "high": 0.598,
+              "low": 0.4609,
+              "share": 0.53
+            },
+            "none": {
+              "high": 0.9796,
+              "low": 0.9231,
+              "share": 0.96
+            },
+            "raw": {
+              "high": 0.5882,
+              "low": 0.451,
+              "share": 0.52
+            }
+          },
+          "inconclusive": {
+            "high": 0.2061,
+            "low": 0.1071,
+            "share": 0.15
+          },
+          "later": 1.53,
+          "markets": 200,
+          "naive": {
+            "high": 0.9796,
+            "low": 0.9231,
+            "share": 0.96
+          },
+          "sharpe": 1.819,
+          "strength": 0.03,
+          "survives": {
+            "high": 0.5637,
+            "low": 0.4265,
+            "share": 0.495
+          },
+          "verdict": {
+            "best": {
+              "high": 0.6463,
+              "low": 0.5107,
+              "share": 0.58
+            },
+            "bootstrap": {
+              "high": 0.6367,
+              "low": 0.5007,
+              "share": 0.57
+            },
+            "effective": {
+              "high": 0.5637,
+              "low": 0.4265,
+              "share": 0.495
+            },
+            "none": {
+              "high": 0.6511,
+              "low": 0.5157,
+              "share": 0.585
+            },
+            "raw": {
+              "high": 0.5539,
+              "low": 0.4167,
+              "share": 0.485
+            }
+          },
+          "withoutRolling": {
+            "high": 0.5637,
+            "low": 0.4265,
+            "share": 0.495
+          },
+          "withoutWarning": {
+            "high": 0.5637,
+            "low": 0.4265,
+            "share": 0.495
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "bootstrap": {
+              "high": 0.9991,
+              "low": 0.9722,
+              "share": 0.995
+            },
+            "effective": {
+              "high": 0.9991,
+              "low": 0.9722,
+              "share": 0.995
+            },
+            "none": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "raw": {
+              "high": 0.9991,
+              "low": 0.9722,
+              "share": 0.995
+            }
+          },
+          "inconclusive": {
+            "high": 0.0432,
+            "low": 0.0051,
+            "share": 0.015
+          },
+          "later": 4.377,
+          "markets": 200,
+          "naive": {
+            "high": 1.0,
+            "low": 0.9812,
+            "share": 1.0
+          },
+          "sharpe": 4.493,
+          "strength": 0.06,
+          "survives": {
+            "high": 0.9922,
+            "low": 0.9497,
+            "share": 0.98
+          },
+          "verdict": {
+            "best": {
+              "high": 0.9949,
+              "low": 0.9568,
+              "share": 0.985
+            },
+            "bootstrap": {
+              "high": 0.9922,
+              "low": 0.9497,
+              "share": 0.98
+            },
+            "effective": {
+              "high": 0.9922,
+              "low": 0.9497,
+              "share": 0.98
+            },
+            "none": {
+              "high": 0.9949,
+              "low": 0.9568,
+              "share": 0.985
+            },
+            "raw": {
+              "high": 0.9922,
+              "low": 0.9497,
+              "share": 0.98
+            }
+          },
+          "withoutRolling": {
+            "high": 0.9922,
+            "low": 0.9497,
+            "share": 0.98
+          },
+          "withoutWarning": {
+            "high": 0.9922,
+            "low": 0.9497,
+            "share": 0.98
+          }
+        }
+      ]
+    },
+    {
+      "honest": true,
+      "name": "Missing data",
+      "rows": [
+        {
+          "alone": {
+            "best": {
+              "high": 0.1148,
+              "low": 0.0783,
+              "share": 0.095
+            },
+            "bootstrap": {
+              "high": 0.0676,
+              "low": 0.0399,
+              "share": 0.052
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.6407,
+              "low": 0.5804,
+              "share": 0.611
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "inconclusive": {
+            "high": 0.0117,
+            "low": 0.0021,
+            "share": 0.005
+          },
+          "later": -0.103,
+          "markets": 1000,
+          "naive": {
+            "high": 0.6407,
+            "low": 0.5804,
+            "share": 0.611
+          },
+          "sharpe": 0.688,
+          "strength": 0.0,
+          "survives": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "verdict": {
+            "best": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "bootstrap": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.0056,
+              "low": 0.0002,
+              "share": 0.001
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "withoutRolling": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "withoutWarning": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 0.9055,
+              "low": 0.8107,
+              "share": 0.865
+            },
+            "bootstrap": {
+              "high": 0.8583,
+              "low": 0.75,
+              "share": 0.81
+            },
+            "effective": {
+              "high": 0.6077,
+              "low": 0.4708,
+              "share": 0.54
+            },
+            "none": {
+              "high": 0.9991,
+              "low": 0.9722,
+              "share": 0.995
+            },
+            "raw": {
+              "high": 0.6077,
+              "low": 0.4708,
+              "share": 0.54
+            }
+          },
+          "inconclusive": {
+            "high": 0.2984,
+            "low": 0.1816,
+            "share": 0.235
+          },
+          "later": 1.657,
+          "markets": 200,
+          "naive": {
+            "high": 0.9991,
+            "low": 0.9722,
+            "share": 0.995
+          },
+          "sharpe": 1.829,
+          "strength": 0.03,
+          "survives": {
+            "high": 0.544,
+            "low": 0.4069,
+            "share": 0.475
+          },
+          "verdict": {
+            "best": {
+              "high": 0.6797,
+              "low": 0.546,
+              "share": 0.615
+            },
+            "bootstrap": {
+              "high": 0.6606,
+              "low": 0.5258,
+              "share": 0.595
+            },
+            "effective": {
+              "high": 0.544,
+              "low": 0.4069,
+              "share": 0.475
+            },
+            "none": {
+              "high": 0.6844,
+              "low": 0.5511,
+              "share": 0.62
+            },
+            "raw": {
+              "high": 0.544,
+              "low": 0.4069,
+              "share": 0.475
+            }
+          },
+          "withoutRolling": {
+            "high": 0.544,
+            "low": 0.4069,
+            "share": 0.475
+          },
+          "withoutWarning": {
+            "high": 0.544,
+            "low": 0.4069,
+            "share": 0.475
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "bootstrap": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "effective": {
+              "high": 0.9949,
+              "low": 0.9568,
+              "share": 0.985
+            },
+            "none": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "raw": {
+              "high": 0.9949,
+              "low": 0.9568,
+              "share": 0.985
+            }
+          },
+          "inconclusive": {
+            "high": 0.0639,
+            "low": 0.0138,
+            "share": 0.03
+          },
+          "later": 4.376,
+          "markets": 200,
+          "naive": {
+            "high": 1.0,
+            "low": 0.9812,
+            "share": 1.0
+          },
+          "sharpe": 4.263,
+          "strength": 0.06,
+          "survives": {
+            "high": 0.9829,
+            "low": 0.9295,
+            "share": 0.965
+          },
+          "verdict": {
+            "best": {
+              "high": 0.9922,
+              "low": 0.9497,
+              "share": 0.98
+            },
+            "bootstrap": {
+              "high": 0.9922,
+              "low": 0.9497,
+              "share": 0.98
+            },
+            "effective": {
+              "high": 0.9829,
+              "low": 0.9295,
+              "share": 0.965
+            },
+            "none": {
+              "high": 0.9922,
+              "low": 0.9497,
+              "share": 0.98
+            },
+            "raw": {
+              "high": 0.9829,
+              "low": 0.9295,
+              "share": 0.965
+            }
+          },
+          "withoutRolling": {
+            "high": 0.9829,
+            "low": 0.9295,
+            "share": 0.965
+          },
+          "withoutWarning": {
+            "high": 0.9829,
+            "low": 0.9295,
+            "share": 0.965
+          }
+        }
+      ]
+    },
+    {
+      "honest": true,
+      "name": "Shuffled real markets",
+      "rows": [
+        {
+          "alone": {
+            "best": {
+              "high": 0.0996,
+              "low": 0.0656,
+              "share": 0.081
+            },
+            "bootstrap": {
+              "high": 0.0676,
+              "low": 0.0399,
+              "share": 0.052
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.6701,
+              "low": 0.6108,
+              "share": 0.641
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "inconclusive": {
+            "high": 0.0102,
+            "low": 0.0016,
+            "share": 0.004
+          },
+          "later": -0.093,
+          "markets": 1000,
+          "naive": {
+            "high": 0.6701,
+            "low": 0.6108,
+            "share": 0.641
+          },
+          "sharpe": 0.689,
+          "strength": 0.0,
+          "survives": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "verdict": {
+            "best": {
+              "high": 0.0056,
+              "low": 0.0002,
+              "share": 0.001
+            },
+            "bootstrap": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.0073,
+              "low": 0.0005,
+              "share": 0.002
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "withoutRolling": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "withoutWarning": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 0.5043,
+              "low": 0.3682,
+              "share": 0.435
+            },
+            "bootstrap": {
+              "high": 0.4235,
+              "low": 0.292,
+              "share": 0.355
+            },
+            "effective": {
+              "high": 0.1837,
+              "low": 0.0903,
+              "share": 0.13
+            },
+            "none": {
+              "high": 0.8451,
+              "low": 0.7337,
+              "share": 0.795
+            },
+            "raw": {
+              "high": 0.178,
+              "low": 0.0861,
+              "share": 0.125
+            }
+          },
+          "inconclusive": {
+            "high": 0.2061,
+            "low": 0.1071,
+            "share": 0.15
+          },
+          "later": 0.38,
+          "markets": 200,
+          "naive": {
+            "high": 0.8451,
+            "low": 0.7337,
+            "share": 0.795
+          },
+          "sharpe": 0.985,
+          "strength": 0.03,
+          "survives": {
+            "high": 0.12,
+            "low": 0.046,
+            "share": 0.075
+          },
+          "verdict": {
+            "best": {
+              "high": 0.1893,
+              "low": 0.0945,
+              "share": 0.135
+            },
+            "bootstrap": {
+              "high": 0.1893,
+              "low": 0.0945,
+              "share": 0.135
+            },
+            "effective": {
+              "high": 0.12,
+              "low": 0.046,
+              "share": 0.075
+            },
+            "none": {
+              "high": 0.1893,
+              "low": 0.0945,
+              "share": 0.135
+            },
+            "raw": {
+              "high": 0.1141,
+              "low": 0.0422,
+              "share": 0.07
+            }
+          },
+          "withoutRolling": {
+            "high": 0.12,
+            "low": 0.046,
+            "share": 0.075
+          },
+          "withoutWarning": {
+            "high": 0.12,
+            "low": 0.046,
+            "share": 0.075
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 0.7268,
+              "low": 0.597,
+              "share": 0.665
+            },
+            "bootstrap": {
+              "high": 0.6558,
+              "low": 0.5208,
+              "share": 0.59
+            },
+            "effective": {
+              "high": 0.5735,
+              "low": 0.4363,
+              "share": 0.505
+            },
+            "none": {
+              "high": 0.9303,
+              "low": 0.8448,
+              "share": 0.895
+            },
+            "raw": {
+              "high": 0.5735,
+              "low": 0.4363,
+              "share": 0.505
+            }
+          },
+          "inconclusive": {
+            "high": 0.0896,
+            "low": 0.0274,
+            "share": 0.05
+          },
+          "later": 1.409,
+          "markets": 200,
+          "naive": {
+            "high": 0.9303,
+            "low": 0.8448,
+            "share": 0.895
+          },
+          "sharpe": 1.873,
+          "strength": 0.06,
+          "survives": {
+            "high": 0.5391,
+            "low": 0.402,
+            "share": 0.47
+          },
+          "verdict": {
+            "best": {
+              "high": 0.5735,
+              "low": 0.4363,
+              "share": 0.505
+            },
+            "bootstrap": {
+              "high": 0.5637,
+              "low": 0.4265,
+              "share": 0.495
+            },
+            "effective": {
+              "high": 0.5391,
+              "low": 0.402,
+              "share": 0.47
+            },
+            "none": {
+              "high": 0.5735,
+              "low": 0.4363,
+              "share": 0.505
+            },
+            "raw": {
+              "high": 0.5391,
+              "low": 0.402,
+              "share": 0.47
+            }
+          },
+          "withoutRolling": {
+            "high": 0.5391,
+            "low": 0.402,
+            "share": 0.47
+          },
+          "withoutWarning": {
+            "high": 0.5391,
+            "low": 0.402,
+            "share": 0.47
+          }
+        }
+      ]
+    },
+    {
+      "honest": true,
+      "name": "All of these at once",
+      "rows": [
+        {
+          "alone": {
+            "best": {
+              "high": 0.0709,
+              "low": 0.0425,
+              "share": 0.055
+            },
+            "bootstrap": {
+              "high": 0.0448,
+              "low": 0.0228,
+              "share": 0.032
+            },
+            "effective": {
+              "high": 0.0117,
+              "low": 0.0021,
+              "share": 0.005
+            },
+            "none": {
+              "high": 0.6828,
+              "low": 0.624,
+              "share": 0.654
+            },
+            "raw": {
+              "high": 0.0117,
+              "low": 0.0021,
+              "share": 0.005
+            }
+          },
+          "inconclusive": {
+            "high": 0.0144,
+            "low": 0.0034,
+            "share": 0.007
+          },
+          "later": -0.106,
+          "markets": 1000,
+          "naive": {
+            "high": 0.6828,
+            "low": 0.624,
+            "share": 0.654
+          },
+          "sharpe": 0.728,
+          "strength": 0.0,
+          "survives": {
+            "high": 0.0056,
+            "low": 0.0002,
+            "share": 0.001
+          },
+          "verdict": {
+            "best": {
+              "high": 0.0073,
+              "low": 0.0005,
+              "share": 0.002
+            },
+            "bootstrap": {
+              "high": 0.0073,
+              "low": 0.0005,
+              "share": 0.002
+            },
+            "effective": {
+              "high": 0.0056,
+              "low": 0.0002,
+              "share": 0.001
+            },
+            "none": {
+              "high": 0.0102,
+              "low": 0.0016,
+              "share": 0.004
+            },
+            "raw": {
+              "high": 0.0056,
+              "low": 0.0002,
+              "share": 0.001
+            }
+          },
+          "withoutRolling": {
+            "high": 0.0056,
+            "low": 0.0002,
+            "share": 0.001
+          },
+          "withoutWarning": {
+            "high": 0.0056,
+            "low": 0.0002,
+            "share": 0.001
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 0.6939,
+              "low": 0.5612,
+              "share": 0.63
+            },
+            "bootstrap": {
+              "high": 0.6125,
+              "low": 0.4758,
+              "share": 0.545
+            },
+            "effective": {
+              "high": 0.4792,
+              "low": 0.3442,
+              "share": 0.41
+            },
+            "none": {
+              "high": 0.9463,
+              "low": 0.8681,
+              "share": 0.915
+            },
+            "raw": {
+              "high": 0.4792,
+              "low": 0.3442,
+              "share": 0.41
+            }
+          },
+          "inconclusive": {
+            "high": 0.2171,
+            "low": 0.1157,
+            "share": 0.16
+          },
+          "later": 0.992,
+          "markets": 200,
+          "naive": {
+            "high": 0.9463,
+            "low": 0.8681,
+            "share": 0.915
+          },
+          "sharpe": 1.458,
+          "strength": 0.03,
+          "survives": {
+            "high": 0.4081,
+            "low": 0.2779,
+            "share": 0.34
+          },
+          "verdict": {
+            "best": {
+              "high": 0.4692,
+              "low": 0.3346,
+              "share": 0.4
+            },
+            "bootstrap": {
+              "high": 0.4591,
+              "low": 0.3251,
+              "share": 0.39
+            },
+            "effective": {
+              "high": 0.4081,
+              "low": 0.2779,
+              "share": 0.34
+            },
+            "none": {
+              "high": 0.4692,
+              "low": 0.3346,
+              "share": 0.4
+            },
+            "raw": {
+              "high": 0.4081,
+              "low": 0.2779,
+              "share": 0.34
+            }
+          },
+          "withoutRolling": {
+            "high": 0.4184,
+            "low": 0.2873,
+            "share": 0.35
+          },
+          "withoutWarning": {
+            "high": 0.4081,
+            "low": 0.2779,
+            "share": 0.34
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 0.969,
+              "low": 0.9042,
+              "share": 0.945
+            },
+            "bootstrap": {
+              "high": 0.9383,
+              "low": 0.8564,
+              "share": 0.905
+            },
+            "effective": {
+              "high": 0.7639,
+              "low": 0.6384,
+              "share": 0.705
+            },
+            "none": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "raw": {
+              "high": 0.7639,
+              "low": 0.6384,
+              "share": 0.705
+            }
+          },
+          "inconclusive": {
+            "high": 0.25,
+            "low": 0.1417,
+            "share": 0.19
+          },
+          "later": 3.276,
+          "markets": 200,
+          "naive": {
+            "high": 1.0,
+            "low": 0.9812,
+            "share": 1.0
+          },
+          "sharpe": 3.44,
+          "strength": 0.06,
+          "survives": {
+            "high": 0.7033,
+            "low": 0.5714,
+            "share": 0.64
+          },
+          "verdict": {
+            "best": {
+              "high": 0.8318,
+              "low": 0.7176,
+              "share": 0.78
+            },
+            "bootstrap": {
+              "high": 0.8184,
+              "low": 0.7016,
+              "share": 0.765
+            },
+            "effective": {
+              "high": 0.7033,
+              "low": 0.5714,
+              "share": 0.64
+            },
+            "none": {
+              "high": 0.8363,
+              "low": 0.723,
+              "share": 0.785
+            },
+            "raw": {
+              "high": 0.7033,
+              "low": 0.5714,
+              "share": 0.64
+            }
+          },
+          "withoutRolling": {
+            "high": 0.7221,
+            "low": 0.5919,
+            "share": 0.66
+          },
+          "withoutWarning": {
+            "high": 0.7033,
+            "low": 0.5714,
+            "share": 0.64
+          }
+        }
+      ]
+    },
+    {
+      "honest": false,
+      "name": "Only survivors listed",
+      "rows": [
+        {
+          "alone": {
+            "best": {
+              "high": 0.1245,
+              "low": 0.0866,
+              "share": 0.104
+            },
+            "bootstrap": {
+              "high": 0.0731,
+              "low": 0.0443,
+              "share": 0.057
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.6191,
+              "low": 0.5582,
+              "share": 0.589
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "inconclusive": {
+            "high": 0.0117,
+            "low": 0.0021,
+            "share": 0.005
+          },
+          "later": -0.071,
+          "markets": 1000,
+          "naive": {
+            "high": 0.6191,
+            "low": 0.5582,
+            "share": 0.589
+          },
+          "sharpe": 0.669,
+          "strength": 0.0,
+          "survives": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "verdict": {
+            "best": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "bootstrap": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "effective": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "raw": {
+              "high": 0.0038,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "withoutRolling": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "withoutWarning": {
+            "high": 0.0038,
+            "low": 0.0,
+            "share": 0.0
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 0.954,
+              "low": 0.88,
+              "share": 0.925
+            },
+            "bootstrap": {
+              "high": 0.8971,
+              "low": 0.7995,
+              "share": 0.855
+            },
+            "effective": {
+              "high": 0.6174,
+              "low": 0.4808,
+              "share": 0.55
+            },
+            "none": {
+              "high": 0.9949,
+              "low": 0.9568,
+              "share": 0.985
+            },
+            "raw": {
+              "high": 0.6174,
+              "low": 0.4808,
+              "share": 0.55
+            }
+          },
+          "inconclusive": {
+            "high": 0.7913,
+            "low": 0.6698,
+            "share": 0.735
+          },
+          "later": 1.519,
+          "markets": 200,
+          "naive": {
+            "high": 0.9949,
+            "low": 0.9568,
+            "share": 0.985
+          },
+          "sharpe": 1.765,
+          "strength": 0.03,
+          "survives": {
+            "high": 0.0188,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "verdict": {
+            "best": {
+              "high": 0.0188,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "bootstrap": {
+              "high": 0.0188,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "effective": {
+              "high": 0.0188,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.0188,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "raw": {
+              "high": 0.0188,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "withoutRolling": {
+            "high": 0.0188,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "withoutWarning": {
+            "high": 0.544,
+            "low": 0.4069,
+            "share": 0.475
+          }
+        },
+        {
+          "alone": {
+            "best": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "bootstrap": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "effective": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "none": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            },
+            "raw": {
+              "high": 1.0,
+              "low": 0.9812,
+              "share": 1.0
+            }
+          },
+          "inconclusive": {
+            "high": 1.0,
+            "low": 0.9812,
+            "share": 1.0
+          },
+          "later": 4.224,
+          "markets": 200,
+          "naive": {
+            "high": 1.0,
+            "low": 0.9812,
+            "share": 1.0
+          },
+          "sharpe": 4.226,
+          "strength": 0.06,
+          "survives": {
+            "high": 0.0188,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "verdict": {
+            "best": {
+              "high": 0.0188,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "bootstrap": {
+              "high": 0.0188,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "effective": {
+              "high": 0.0188,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "none": {
+              "high": 0.0188,
+              "low": 0.0,
+              "share": 0.0
+            },
+            "raw": {
+              "high": 0.0188,
+              "low": 0.0,
+              "share": 0.0
+            }
+          },
+          "withoutRolling": {
+            "high": 0.0188,
+            "low": 0.0,
+            "share": 0.0
+          },
+          "withoutWarning": {
+            "high": 0.9991,
+            "low": 0.9722,
+            "share": 0.995
+          }
+        }
+      ]
+    }
+  ],
+  "years": 10
+}

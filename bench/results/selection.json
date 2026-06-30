@@ -1,0 +1,390 @@
+{
+  "cells": [
+    {
+      "approves": {
+        "best": {
+          "high": 0.0963,
+          "low": 0.0629,
+          "share": 0.078
+        },
+        "bootstrap": {
+          "high": 0.0941,
+          "low": 0.0611,
+          "share": 0.076
+        },
+        "effective": {
+          "high": 0.0088,
+          "low": 0.001,
+          "share": 0.003
+        },
+        "none": {
+          "high": 0.6525,
+          "low": 0.5925,
+          "share": 0.623
+        },
+        "raw": {
+          "high": 0.0088,
+          "low": 0.001,
+          "share": 0.003
+        }
+      },
+      "attempts": 20,
+      "correlation": 0.0,
+      "skill": 0.0
+    },
+    {
+      "approves": {
+        "best": {
+          "high": 0.895,
+          "low": 0.8541,
+          "share": 0.876
+        },
+        "bootstrap": {
+          "high": 0.8876,
+          "low": 0.8456,
+          "share": 0.868
+        },
+        "effective": {
+          "high": 0.6692,
+          "low": 0.6098,
+          "share": 0.64
+        },
+        "none": {
+          "high": 0.999,
+          "low": 0.9912,
+          "share": 0.997
+        },
+        "raw": {
+          "high": 0.6692,
+          "low": 0.6098,
+          "share": 0.64
+        }
+      },
+      "attempts": 20,
+      "correlation": 0.0,
+      "skill": 1.5
+    },
+    {
+      "approves": {
+        "best": {
+          "high": 0.0709,
+          "low": 0.0425,
+          "share": 0.055
+        },
+        "bootstrap": {
+          "high": 0.0664,
+          "low": 0.039,
+          "share": 0.051
+        },
+        "effective": {
+          "high": 0.0157,
+          "low": 0.0041,
+          "share": 0.008
+        },
+        "none": {
+          "high": 0.3536,
+          "low": 0.2957,
+          "share": 0.324
+        },
+        "raw": {
+          "high": 0.0056,
+          "low": 0.0002,
+          "share": 0.001
+        }
+      },
+      "attempts": 20,
+      "correlation": 0.5,
+      "skill": 0.0
+    },
+    {
+      "approves": {
+        "best": {
+          "high": 0.9307,
+          "low": 0.8961,
+          "share": 0.915
+        },
+        "bootstrap": {
+          "high": 0.9244,
+          "low": 0.8885,
+          "share": 0.908
+        },
+        "effective": {
+          "high": 0.7662,
+          "low": 0.7119,
+          "share": 0.74
+        },
+        "none": {
+          "high": 0.9966,
+          "low": 0.9856,
+          "share": 0.993
+        },
+        "raw": {
+          "high": 0.6564,
+          "low": 0.5966,
+          "share": 0.627
+        }
+      },
+      "attempts": 20,
+      "correlation": 0.5,
+      "skill": 1.5
+    },
+    {
+      "approves": {
+        "best": {
+          "high": 0.0551,
+          "low": 0.0304,
+          "share": 0.041
+        },
+        "bootstrap": {
+          "high": 0.0551,
+          "low": 0.0304,
+          "share": 0.041
+        },
+        "effective": {
+          "high": 0.0355,
+          "low": 0.0162,
+          "share": 0.024
+        },
+        "none": {
+          "high": 0.1373,
+          "low": 0.0976,
+          "share": 0.116
+        },
+        "raw": {
+          "high": 0.0056,
+          "low": 0.0002,
+          "share": 0.001
+        }
+      },
+      "attempts": 20,
+      "correlation": 0.9,
+      "skill": 0.0
+    },
+    {
+      "approves": {
+        "best": {
+          "high": 0.9764,
+          "low": 0.954,
+          "share": 0.967
+        },
+        "bootstrap": {
+          "high": 0.9671,
+          "low": 0.9414,
+          "share": 0.956
+        },
+        "effective": {
+          "high": 0.9362,
+          "low": 0.9026,
+          "share": 0.921
+        },
+        "none": {
+          "high": 0.9953,
+          "low": 0.983,
+          "share": 0.991
+        },
+        "raw": {
+          "high": 0.6662,
+          "low": 0.6067,
+          "share": 0.637
+        }
+      },
+      "attempts": 20,
+      "correlation": 0.9,
+      "skill": 1.5
+    },
+    {
+      "approves": {
+        "best": {
+          "high": 0.1223,
+          "low": 0.0847,
+          "share": 0.102
+        },
+        "bootstrap": {
+          "high": 0.1137,
+          "low": 0.0774,
+          "share": 0.094
+        },
+        "effective": {
+          "high": 0.0088,
+          "low": 0.001,
+          "share": 0.003
+        },
+        "none": {
+          "high": 0.9995,
+          "low": 0.9927,
+          "share": 0.998
+        },
+        "raw": {
+          "high": 0.0088,
+          "low": 0.001,
+          "share": 0.003
+        }
+      },
+      "attempts": 150,
+      "correlation": 0.0,
+      "skill": 0.0
+    },
+    {
+      "approves": {
+        "best": {
+          "high": 0.7749,
+          "low": 0.7212,
+          "share": 0.749
+        },
+        "bootstrap": {
+          "high": 0.7527,
+          "low": 0.6975,
+          "share": 0.726
+        },
+        "effective": {
+          "high": 0.3393,
+          "low": 0.2821,
+          "share": 0.31
+        },
+        "none": {
+          "high": 1.0,
+          "low": 0.9962,
+          "share": 1.0
+        },
+        "raw": {
+          "high": 0.3393,
+          "low": 0.2821,
+          "share": 0.31
+        }
+      },
+      "attempts": 150,
+      "correlation": 0.0,
+      "skill": 1.5
+    },
+    {
+      "approves": {
+        "best": {
+          "high": 0.0765,
+          "low": 0.0469,
+          "share": 0.06
+        },
+        "bootstrap": {
+          "high": 0.0742,
+          "low": 0.0451,
+          "share": 0.058
+        },
+        "effective": {
+          "high": 0.0038,
+          "low": 0.0,
+          "share": 0.0
+        },
+        "none": {
+          "high": 0.628,
+          "low": 0.5673,
+          "share": 0.598
+        },
+        "raw": {
+          "high": 0.0038,
+          "low": 0.0,
+          "share": 0.0
+        }
+      },
+      "attempts": 150,
+      "correlation": 0.5,
+      "skill": 0.0
+    },
+    {
+      "approves": {
+        "best": {
+          "high": 0.8122,
+          "low": 0.7616,
+          "share": 0.788
+        },
+        "bootstrap": {
+          "high": 0.8093,
+          "low": 0.7585,
+          "share": 0.785
+        },
+        "effective": {
+          "high": 0.4297,
+          "low": 0.3691,
+          "share": 0.399
+        },
+        "none": {
+          "high": 0.9972,
+          "low": 0.987,
+          "share": 0.994
+        },
+        "raw": {
+          "high": 0.3404,
+          "low": 0.2831,
+          "share": 0.311
+        }
+      },
+      "attempts": 150,
+      "correlation": 0.5,
+      "skill": 1.5
+    },
+    {
+      "approves": {
+        "best": {
+          "high": 0.0619,
+          "low": 0.0355,
+          "share": 0.047
+        },
+        "bootstrap": {
+          "high": 0.0608,
+          "low": 0.0347,
+          "share": 0.046
+        },
+        "effective": {
+          "high": 0.0073,
+          "low": 0.0005,
+          "share": 0.002
+        },
+        "none": {
+          "high": 0.205,
+          "low": 0.1574,
+          "share": 0.18
+        },
+        "raw": {
+          "high": 0.0038,
+          "low": 0.0,
+          "share": 0.0
+        }
+      },
+      "attempts": 150,
+      "correlation": 0.9,
+      "skill": 0.0
+    },
+    {
+      "approves": {
+        "best": {
+          "high": 0.9575,
+          "low": 0.9291,
+          "share": 0.945
+        },
+        "bootstrap": {
+          "high": 0.9513,
+          "low": 0.9213,
+          "share": 0.938
+        },
+        "effective": {
+          "high": 0.6955,
+          "low": 0.6372,
+          "share": 0.667
+        },
+        "none": {
+          "high": 0.9953,
+          "low": 0.983,
+          "share": 0.991
+        },
+        "raw": {
+          "high": 0.3587,
+          "low": 0.3006,
+          "share": 0.329
+        }
+      },
+      "attempts": 150,
+      "correlation": 0.9,
+      "skill": 1.5
+    }
+  ],
+  "days": 1760,
+  "tries": 1000
+}

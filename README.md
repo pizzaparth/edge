@@ -1,6 +1,6 @@
 # Edge
 
-A research lab that invents trading strategies and then does all it can to prove they were lucky.
+A research lab that invents trading strategies and then does all it can to prove they were lucky. **[Try it in your browser](https://pizzaedge.vercel.app)**
 
 ![2,000 dice in the air, one for each strategy that Edge tried](docs/landing.webp)
 
@@ -18,12 +18,18 @@ The engine is Rust, written from scratch: market data, statistics, a strategy la
 |---|---|---|
 | None | 71.2% | 0% (95% upper bound: 0.38%) |
 | 0.01 | 82% | 0% |
-| 0.02 | 91.5% | 17% |
-| 0.03 | 97.5% | 48% |
-| 0.04 | 99.5% | 66.5% |
-| 0.06 | 100% | 94% |
+| 0.02 | 91.5% | 16.5% |
+| 0.03 | 97.5% | 47.5% |
+| 0.04 | 99.5% | 67.5% |
+| 0.06 | 100% | 93.5% |
 
 The price of almost no false alarms is that Edge misses weak patterns.
+
+**Does it hold elsewhere?** That simulator was written together with the referee. So nine more families of markets were made without it: heavy tails, volatility clustering, regime changes, missing data, shuffled real days, and others. In 9,000 of them with nothing to find, the standard test approved 5,236 strategies and Edge approved 1.
+
+**Can it say yes?** Trend rules on currencies are known to have worked in the 1970s and 1980s, and to have faded. Edge had never seen that data. The protocol was committed first, and then a rule from the literature went in. It survived, with a Sharpe ratio of 1.36 in the 1970s, 0.98 in the 1980s, and 0.39 in the 1990s. With the days shuffled, Edge approved 0 of 200 markets.
+
+[docs/VALIDATION.md](docs/VALIDATION.md) has the protocol, every table, and what went against expectations.
 
 **What about real markets?** Edge tried 2,000 strategies on currencies, energy, and US Treasury yields from 1999 to 2026.
 
@@ -60,7 +66,7 @@ This opens the lab on http://localhost:4310 and keeps experiments as files in `r
 
 ### On Vercel
 
-Import the repository and deploy. `vercel.json` holds every setting, so keep the root directory and the presets as they are. There are no environment variables and no functions. The engine is already compiled in the repository, so Vercel does not need Rust.
+Import the repository, set the application preset to **Other**, and deploy. Vercel suggests "Services" because it also sees the Rust crates. Keep the root directory at `./`, because `vercel.json` there holds every other setting. There are no environment variables and no functions. The engine is already compiled in the repository, so Vercel does not need Rust.
 
 The command line does everything the lab does:
 
@@ -100,13 +106,18 @@ The editor suggests what can come next while you type. A guide beside it explain
 | `crates/edge` | The engine: `data`, `math`, `lang`, `backtest`, `validity`, `portfolio`, `discovery`, `lab` |
 | `crates/edge-cli` | The `edge` command and the local lab server |
 | `crates/edge-web` | The engine as a WebAssembly module, with no binding generator |
-| `crates/edge-bench` | The calibration study and the speed measurements |
+| `crates/edge-bench` | The validation studies and the speed measurements |
 | `web` | Landing page, playground, and lab, in React and TypeScript. It draws and never calculates a result. |
 
-- **Every attempt counts.** The deflated Sharpe ratio, the probability of backtest overfitting, and the superior predictive ability test all use the full search, not only the winner.
-- **The last fifth of the data is locked.** Search never sees it. A test opens it and records that.
-- **Experiments repeat exactly.** Each one stores its data hash, seed, and settings. Mathematical functions come from one portable library, so a laptop and a browser give the same bits.
+- **Every attempt counts, for good.** A log keeps each attempt and each look at the locked years, even after the experiment is removed. The deflated Sharpe ratio, the probability of backtest overfitting, and the superior predictive ability test all use the full search, not only the winner.
+- **The last fifth of the data is locked.** Search never sees it. Each strategy that is shown it raises the bar for the next.
+- **One good period is not enough.** The whole search runs again at five earlier dates, with only the data known at the time.
+- **Experiments repeat exactly.** Each one stores fingerprints of its data and of the engine's source, its seed, and its settings. Recorded experiments must repeat bit for bit on Linux, macOS, Windows, and in a browser.
+- **Two backtesters agree.** A second one in Python, which shares no code with the engine, checks every rule of the accounting on 86 markets. It found five errors in the first.
 - **The mathematics is checked** against SciPy, statsmodels, scikit-learn, and arch.
+- **Broken input is refused, not trusted.** Files, strategies, and experiments are fuzzed on every push.
+
+Nobody outside the project has repeated the studies yet. [docs/REPLICATION.md](docs/REPLICATION.md) explains how to, and how to try to break them.
 
 `make check` runs every fast check, and `make test-browser` tests the website. [dev.md](dev.md) holds the plan, the decisions, and the log.
 
