@@ -1,5 +1,5 @@
 html {
-  background: linear-gradient(var(--mint), var(--mint-2) 60%, #f3fffa) fixed;
+  background: linear-gradient(var(--sky), var(--sky-2) 60%, var(--sky-3)) fixed;
   scroll-behavior: smooth;
   scroll-padding-top: 20px;
 }
@@ -145,7 +145,7 @@ header {
   padding: 12px 15px;
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 14px 34px rgb(12 107 90 / 24%);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--shade) 24%, transparent);
   font-size: 14px;
   line-height: 1.4;
   pointer-events: none;
@@ -382,7 +382,7 @@ header {
   width: 116%;
   height: auto;
   border-radius: 18px;
-  box-shadow: 0 40px 90px rgb(12 107 90 / 28%);
+  box-shadow: 0 40px 90px color-mix(in srgb, var(--shade) 28%, transparent);
 }
 .command {
   grid-column: 1 / -1;

@@ -10,7 +10,7 @@
   display: flex;
   flex-direction: column;
   padding: 24px 0;
-  background: linear-gradient(var(--mint), var(--mint-2));
+  background: linear-gradient(var(--sky), var(--sky-2));
   color: var(--ink);
 }
 .brand {

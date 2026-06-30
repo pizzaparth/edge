@@ -199,7 +199,7 @@ The subject is luck, so luck is an object: dice. One throw, stopped in the air, 
 
 | Token | Value | Meaning |
 |---|---|---|
-| Mint | `#a9ecd6` to `#f6fffb` | The room. Background of every surface. |
+| Blush | `#ffc9c2` to `#fffaf8` | The room. Background of every surface, and the light on the dice. |
 | Plum | `#3d0a2b` | Text |
 | Red | `#dc1c4b` | Luck, loss, and rejection. Also the main action. |
 | Green | `#087f68` | Proof and gains |
@@ -368,3 +368,4 @@ Notes on decisions and problems, newest last.
 - The playground no longer shows the locked years while a number is dragged. That would have let people tune against them.
 - Browser tests found that software rendering blocked the page for five seconds. The page now shows a picture when there is no graphics card, and lowers the detail when frames are slow.
 - A released program looked for the lab at a path on the computer that built it. It now looks in its own folder first.
+- The mint background of the third design was replaced with blush, chosen from six colours rendered with the dice in place.

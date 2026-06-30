@@ -1,4 +1,4 @@
-:root{--paper:#f6fffb;--ink:#3d0a2b;--soft:#7b4c67;--line:#dcd9d9;--good:#087f68;--bad:#dc1c4b;--doubt:#b83c0a}
+:root{--paper:#fffaf8;--ink:#3d0a2b;--soft:#7b4c67;--line:#dcd9d9;--good:#087f68;--bad:#dc1c4b;--doubt:#b83c0a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Rubik,"Arial Rounded MT Bold",system-ui,sans-serif}
 main{max-width:760px;margin:0 auto;padding:56px 20px 80px}
@@ -10,7 +10,7 @@ p{margin:0 0 14px}
 .verdict b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
 .survives{border-top-color:var(--good)}.rejected{border-top-color:var(--bad)}.inconclusive{border-top-color:var(--doubt)}
 .survives b{color:var(--good)}.rejected b{color:var(--bad)}.inconclusive b{color:var(--doubt)}
-pre{background:#e6f8f1;border-radius:12px;padding:16px;overflow:auto;font:14px/1.55 ui-monospace,Menlo,monospace}
+pre{background:#ffeee9;border-radius:12px;padding:16px;overflow:auto;font:14px/1.55 ui-monospace,Menlo,monospace}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .numbers td,.numbers thead th:not(:first-child){text-align:right}

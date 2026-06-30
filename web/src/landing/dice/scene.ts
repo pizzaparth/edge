@@ -77,7 +77,11 @@ const SHOTS: [Shot, Shot][] = [
   ],
 ];
 
-/** What the glossy dice reflect: a bright mint room with large lamps and no dark corners. */
+/** The scene takes its room and its shadows from the colours of the page. */
+const token = (name: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+/** What the glossy dice reflect: a bright room with large lamps and no dark corners. */
 function studio(): Scene {
   const room = new Scene();
   const box = new BoxGeometry(1, 1, 1);
@@ -91,7 +95,7 @@ function studio(): Scene {
     mesh.position.set(place[0]!, place[1]!, place[2]!);
     room.add(mesh);
   };
-  add('#d9f7ec', 0.85, [40, 24, 40], [0, 6, 0]);
+  add(token('--sky-2'), 0.85, [40, 24, 40], [0, 6, 0]);
   add('#ffffff', 9, [14, 0.4, 7], [-3, 16, 3]);
   add('#fff1e6', 6, [0.4, 9, 12], [-18, 6, 4]);
   add('#ffd3e4', 3, [0.4, 10, 14], [18, 5, -2]);
@@ -183,7 +187,7 @@ export class Dice {
 
     const ground = new Mesh(
       new PlaneGeometry(900, 900),
-      new ShadowMaterial({ color: '#0c6b5a', opacity: 0.2 }),
+      new ShadowMaterial({ color: token('--shade'), opacity: 0.2 }),
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
