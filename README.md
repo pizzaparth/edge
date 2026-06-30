@@ -87,6 +87,8 @@ portfolio {
 }
 ```
 
+The editor suggests what can come next while you type. A guide beside it explains every function and setting, and each example can be clicked into place.
+
 - **Seeing the future does not compile.** `lag(close, -1)` is an error. A second test cuts the data short and checks that the past did not change.
 - **Values have dimensions.** `close + volume` is an error.
 - **Two backends give the same bits.** A vectorised interpreter runs the search. A second backend writes WebAssembly byte by byte. Property tests on random programs compare the two.

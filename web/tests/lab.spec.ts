@@ -18,7 +18,7 @@ test('search, judge, reload, and repeat', async ({ page }) => {
     .first()
     .click();
   await page.getByRole('button', { name: 'Repeat it' }).click();
-  await expect(page.getByText(/same/i).first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('Repeated. Every number matches.')).toBeVisible({ timeout: 30_000 });
   expect(problems).toEqual([]);
 });
 
@@ -37,4 +37,52 @@ test('pairs are scanned without the locked years', async ({ page }) => {
   await page.goto('/lab/#/data');
   await page.getByRole('button', { name: 'Pairs' }).click();
   await expect(page.getByText('BRENT / GASOLINE')).toBeVisible({ timeout: 20_000 });
+});
+
+test('suggestions are enough to write a strategy', async ({ page }) => {
+  await page.goto('/lab/#/strategy');
+  const editor = page.locator('textarea[aria-autocomplete]');
+  await editor.fill('');
+  await editor.pressSequentially('si');
+  await page.keyboard.press('Enter');
+  await editor.pressSequentially('close / me');
+  await expect(page.getByRole('option', { name: 'mean' })).toBeVisible();
+  await page.keyboard.press('Enter');
+  // The closing bracket is already there. Typing it steps over it.
+  await editor.pressSequentially('close, 50) - 1');
+  await expect(editor).toHaveValue('signal close / mean(close, 50) - 1');
+  await editor.pressSequentially('\nport');
+  await page.keyboard.press('Enter');
+  await editor.pressSequentially('reb');
+  await page.keyboard.press('Enter');
+  await editor.pressSequentially('m');
+  await page.keyboard.press('Enter');
+  await expect(editor).toHaveValue(/rebalance monthly\n}$/);
+  await expect(page.getByRole('heading', { name: 'In words' })).toBeVisible();
+  await expect(page.locator('.messages .error')).toHaveCount(0);
+});
+
+test('every example in the guide compiles', async ({ page }) => {
+  await page.goto('/lab/#/strategy');
+  const editor = page.locator('textarea[aria-autocomplete]');
+  const words = page.getByRole('heading', { name: 'In words' });
+  const examples = page.locator('.guide dt button');
+  await expect(editor).toBeVisible();
+  let seen = 0;
+  for (const tab of ['Through time', 'Across assets', 'Numbers', 'Portfolio']) {
+    await page.getByRole('button', { name: tab }).click();
+    for (let i = 0; i < (await examples.count()); i++) {
+      await editor.fill(tab === 'Portfolio' ? 'signal returns(close)' : 'nothing');
+      if (tab !== 'Portfolio') {
+        await expect(words).toBeHidden();
+        await editor.fill('signal returns(close)\nlet a = ');
+        await editor.press('ArrowRight');
+      }
+      await examples.nth(i).click();
+      await expect(words, (await examples.nth(i).textContent())!).toBeVisible();
+      await expect(page.locator('.messages .error')).toHaveCount(0);
+      seen++;
+    }
+  }
+  expect(seen).toBe(37);
 });

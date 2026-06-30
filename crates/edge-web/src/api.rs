@@ -6,7 +6,7 @@ use edge::backtest::metrics::{cumulative, drawdowns, rolling_sharpe, yearly};
 use edge::backtest::resample::{monte_carlo, walk_forward};
 use edge::backtest::{measure, simulate, targets};
 use edge::data::build::Dataset;
-use edge::data::{Panel, csv, quality};
+use edge::data::{Class, Panel, csv, quality};
 use edge::discovery::grammar::FAMILIES;
 use edge::discovery::relations as rel;
 use edge::discovery::search::{Search, SearchOptions};
@@ -256,7 +256,10 @@ impl Engine {
             }
             Request::Language => json!({
                 "functions": FUNCTIONS.as_slice(),
-                "settings": SETTINGS.iter().map(|s| json!({ "name": s.0, "help": s.1 })).collect::<Vec<_>>(),
+                "settings": SETTINGS.iter().map(|s| json!({
+                    "name": s.name, "usage": s.usage, "choices": s.choices, "help": s.help,
+                })).collect::<Vec<_>>(),
+                "classes": Class::ALL.map(Class::name),
                 "families": FAMILIES.as_slice(),
             }),
             Request::Compile { key, source } => {

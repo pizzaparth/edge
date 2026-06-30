@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { LineChart } from '../charts/LineChart.tsx';
 import { engine, macroText } from '../engine/client.ts';
-import type { Experiment, Preview, SeriesView } from '../engine/types.ts';
+import type { Experiment, Language, Preview, SeriesView } from '../engine/types.ts';
 import { fixed, plural } from '../format.ts';
-import { Editor, Messages } from '../shared/Editor.tsx';
+import { Editor, type EditorHandle, Messages } from '../shared/Editor.tsx';
+import { Guide } from '../shared/Guide.tsx';
 import { useCompiler } from '../shared/useCompiler.ts';
 import { Checks, VERDICT } from '../shared/Verdict.tsx';
 import { Dial } from './Dial.tsx';
 import { IDEAS, type Idea } from './ideas.ts';
 
 const KEY = 'landing';
+/** The bundled data has closing prices only. */
+const COLUMNS = ['close'];
 const start = (idea: Idea) => Object.fromEntries(idea.dials.map((d) => [d.key, d.start]));
 
 /** Change a strategy and see the result at once. Every try makes luck a better explanation. */
@@ -25,6 +28,8 @@ export function Playground() {
   );
   const [busy, setBusy] = useState(false);
   const [count, setCount] = useState(0);
+  const [language, setLanguage] = useState<Language>();
+  const editor = useRef<EditorHandle>(null);
   const tried = useRef(new Set<string>());
   const box = useRef<HTMLElement>(null);
 
@@ -39,7 +44,11 @@ export function Playground() {
         near.disconnect();
         macroText()
           .then((text) => engine.open(KEY, { kind: 'macro' }, text))
-          .then(() => setReady(true))
+          .then(() => {
+            setReady(true);
+            return engine.language();
+          })
+          .then(setLanguage)
           .catch((e: Error) => setProblem(e.message));
       },
       { rootMargin: '1200px' },
@@ -135,9 +144,28 @@ export function Playground() {
           })}
         </p>
       ) : (
-        <Editor value={code} onChange={setCode} diagnostics={diagnostics} label="Strategy" />
+        <div className="write">
+          <div>
+            <Editor
+              ref={editor}
+              value={code}
+              onChange={setCode}
+              diagnostics={diagnostics}
+              label="Strategy"
+              language={language}
+              columns={COLUMNS}
+            />
+            <Messages diagnostics={diagnostics} />
+          </div>
+          <Guide
+            language={language}
+            columns={COLUMNS}
+            source={code}
+            onChange={setCode}
+            onInsert={(text) => editor.current?.insert(text)}
+          />
+        </div>
       )}
-      {code !== null && <Messages diagnostics={diagnostics} />}
       <div className="row">
         <p className="hint">
           {code === null

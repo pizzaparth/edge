@@ -245,19 +245,29 @@ header {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.play .editor {
-  max-width: 900px;
+.play .write {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 32px clamp(32px, 4vw, 64px);
   margin-top: 34px;
+}
+.play .guide {
+  --good: #fff;
+}
+.play .guide .tabs button[aria-pressed="true"] {
+  border-color: #fff;
+}
+.play .editor textarea {
+  border-radius: 20px;
+}
+.play .editor {
+  min-height: 300px;
   border-radius: 20px;
   background: #fff;
   font-size: 16px;
   --ink: #3d0a2b;
   --focus: #3d0a2b;
   color: #3d0a2b;
-}
-.play .editor + .messages,
-.play .messages {
-  max-width: 900px;
 }
 .outcome {
   display: grid;
@@ -426,6 +436,7 @@ footer {
 
 @media (max-width: 900px) {
   .outcome,
+  .play .write,
   .lab-part {
     grid-template-columns: minmax(0, 1fr);
   }

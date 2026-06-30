@@ -336,7 +336,8 @@ export interface AllocationView {
 
 export interface Language {
   functions: { name: string; usage: string; help: string; group: 'time' | 'assets' | 'math' }[];
-  settings: { name: string; help: string }[];
+  settings: { name: string; usage: string; choices: string[]; help: string }[];
+  classes: string[];
   families: { key: string; name: string; why: string }[];
 }
 

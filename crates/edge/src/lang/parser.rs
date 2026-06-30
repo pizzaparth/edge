@@ -284,8 +284,9 @@ impl<'a> Parser<'a> {
         self.skip_lines();
         while !self.is("}") {
             let key = self.next();
-            let Some((_, help, apply)) = SETTINGS.iter().find(|s| s.0 == key.text) else {
-                let names = SETTINGS.map(|s| s.0);
+            let Some(Setting { help, apply, .. }) = SETTINGS.iter().find(|s| s.name == key.text)
+            else {
+                let names = SETTINGS.map(|s| s.name);
                 let message = format!("{} is not a portfolio setting.", describe(&key));
                 return Err(Problem::new(message, key.span).suggest(
                     key.text,
@@ -317,39 +318,122 @@ impl<'a> Parser<'a> {
 
 type Apply = fn(&mut Spec, &Token) -> Result<(), String>;
 
-/// Name, help text, and rule for each portfolio setting.
-pub const SETTINGS: [(&str, &str, Apply); 11] = [
-    ("weights", "Choose proportional, rank, or equal.", |s, t| {
-        s.weights = match t.text {
-            "proportional" => Weights::Proportional,
-            "rank" => Weights::Rank,
-            "equal" => Weights::Equal,
-            _ => return Err(format!("{} is not a choice here.", describe(t))),
-        };
-        Ok(())
-    }),
-    ("neutral", "Write yes or no.", |s, t| flag(t).map(|v| s.neutral = v)),
-    ("long_only", "Write yes or no.", |s, t| flag(t).map(|v| s.long_only = v)),
-    ("volatility", "For example, 10%, or none.", |s, t| {
-        optional(t, 0.005, 1.0).map(|v| s.volatility = v)
-    }),
-    ("leverage", "For example, 2.", |s, t| amount(t, 0.01, 20.0).map(|v| s.leverage = v)),
-    ("max_weight", "For example, 25%.", |s, t| amount(t, 0.001, 20.0).map(|v| s.max_weight = v)),
-    ("rebalance", "Choose daily, weekly, or monthly.", |s, t| {
-        s.rebalance = match t.text {
-            "daily" => Rebalance::Daily,
-            "weekly" => Rebalance::Weekly,
-            "monthly" => Rebalance::Monthly,
-            _ => return Err(format!("{} is not a choice here.", describe(t))),
-        };
-        Ok(())
-    }),
-    ("cost", "For example, 2bps.", |s, t| amount(t, 0.0, 0.05).map(|v| s.cost = v)),
-    ("impact", "For example, 0.1.", |s, t| amount(t, 0.0, 10.0).map(|v| s.impact = v)),
-    ("borrow", "For example, 50bps.", |s, t| amount(t, 0.0, 0.5).map(|v| s.borrow = v)),
-    ("max_drawdown", "For example, 20%, or none.", |s, t| {
-        optional(t, 0.01, 1.0).map(|v| s.max_drawdown = v)
-    }),
+/// One line of the portfolio block, with the help text shown in the editor.
+pub struct Setting {
+    pub name: &'static str,
+    pub usage: &'static str,
+    /// Words that can follow the name. Empty when a number has to follow.
+    pub choices: &'static [&'static str],
+    pub help: &'static str,
+    apply: Apply,
+}
+
+const fn setting(
+    name: &'static str,
+    usage: &'static str,
+    choices: &'static [&'static str],
+    help: &'static str,
+    apply: Apply,
+) -> Setting {
+    Setting { name, usage, choices, help, apply }
+}
+
+const YES_NO: &[&str] = &["yes", "no"];
+
+pub const SETTINGS: [Setting; 11] = [
+    setting(
+        "weights",
+        "weights rank",
+        &["proportional", "rank", "equal"],
+        "How the signal becomes sizes: proportional to its value, by its rank, or all equal.",
+        |s, t| {
+            s.weights = match t.text {
+                "proportional" => Weights::Proportional,
+                "rank" => Weights::Rank,
+                "equal" => Weights::Equal,
+                _ => return Err(format!("{} is not a choice here.", describe(t))),
+            };
+            Ok(())
+        },
+    ),
+    setting(
+        "neutral",
+        "neutral yes",
+        YES_NO,
+        "Write yes to buy and sell short equal amounts. The default is no.",
+        |s, t| flag(t).map(|v| s.neutral = v),
+    ),
+    setting(
+        "long_only",
+        "long_only yes",
+        YES_NO,
+        "Write yes to only buy, and never sell short. The default is no.",
+        |s, t| flag(t).map(|v| s.long_only = v),
+    ),
+    setting(
+        "volatility",
+        "volatility 10%",
+        &["none"],
+        "Sizes positions to aim for this much movement a year, or none.",
+        |s, t| optional(t, 0.005, 1.0).map(|v| s.volatility = v),
+    ),
+    setting(
+        "leverage",
+        "leverage 2",
+        &[],
+        "The most that all positions together may be worth, as a multiple of the money. The default is 1, or 4 with a volatility target.",
+        |s, t| amount(t, 0.01, 20.0).map(|v| s.leverage = v),
+    ),
+    setting(
+        "max_weight",
+        "max_weight 25%",
+        &[],
+        "The most money that one asset may get.",
+        |s, t| amount(t, 0.001, 20.0).map(|v| s.max_weight = v),
+    ),
+    setting(
+        "rebalance",
+        "rebalance weekly",
+        &["daily", "weekly", "monthly"],
+        "How often to trade: daily, weekly, or monthly. The default is weekly.",
+        |s, t| {
+            s.rebalance = match t.text {
+                "daily" => Rebalance::Daily,
+                "weekly" => Rebalance::Weekly,
+                "monthly" => Rebalance::Monthly,
+                _ => return Err(format!("{} is not a choice here.", describe(t))),
+            };
+            Ok(())
+        },
+    ),
+    setting(
+        "cost",
+        "cost 2bps",
+        &[],
+        "The price of every trade. 1bps is 0.01%. The default is 2bps.",
+        |s, t| amount(t, 0.0, 0.05).map(|v| s.cost = v),
+    ),
+    setting(
+        "impact",
+        "impact 0.1",
+        &[],
+        "How much large trades push the price against you. It needs volume in the data. The default is 0.",
+        |s, t| amount(t, 0.0, 10.0).map(|v| s.impact = v),
+    ),
+    setting(
+        "borrow",
+        "borrow 50bps",
+        &[],
+        "The yearly fee for selling short. The default is 0.",
+        |s, t| amount(t, 0.0, 0.5).map(|v| s.borrow = v),
+    ),
+    setting(
+        "max_drawdown",
+        "max_drawdown 20%",
+        &["none"],
+        "Sells everything for a while after a loss of this size, or none.",
+        |s, t| optional(t, 0.01, 1.0).map(|v| s.max_drawdown = v),
+    ),
 ];
 
 fn flag(t: &Token) -> Result<bool, String> {

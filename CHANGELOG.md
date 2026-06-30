@@ -5,6 +5,7 @@
 First release of Edge, a research lab that invents trading strategies and then does all it can to prove they were lucky. It never places a trade.
 
 - Search for strategies with genetic programming, or write your own in a small language with its own compiler
+- An editor that suggests what can come next, and a guide to the whole language beside it
 - A referee that counts every attempt: deflated Sharpe ratio, probability of backtest overfitting, superior predictive ability, leaks, regimes, costs, and years that the search never saw
 - Six ways to combine strategies, and scans for pairs, leads, predictors, and common factors
 - Experiments that repeat bit for bit, with reports in one HTML file

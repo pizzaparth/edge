@@ -252,26 +252,6 @@ legend {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 22px;
-  margin-bottom: 22px;
-}
-.tabs button {
-  padding: 6px 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--soft);
-}
-.tabs button:hover {
-  color: var(--ink);
-}
-.tabs button[aria-pressed="true"] {
-  border-bottom-color: var(--accent);
-  color: var(--ink);
-}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -387,10 +367,15 @@ summary {
 
 /* Writing */
 .sheet {
-  overflow: hidden;
   border-radius: 12px;
   background: var(--sunk);
   border: 1px solid var(--line);
+}
+.sheet textarea {
+  border-radius: 13px 13px 0 0;
+}
+.write .editor {
+  min-height: 260px;
 }
 .sheet .messages:not(:empty) {
   border-top: 1px solid var(--line);
@@ -408,23 +393,6 @@ summary {
   align-items: center;
   padding: 16px 20px;
   border-top: 1px solid var(--line);
-}
-.functions dl {
-  max-height: 380px;
-  overflow: auto;
-  font-size: 15px;
-}
-.functions dl div {
-  padding: 9px 0;
-  border-top: 1px solid var(--line);
-}
-.functions dt {
-  font: 14px / 1.6 var(--code);
-  color: var(--good);
-}
-.functions dd {
-  color: var(--soft);
-  line-height: 1.45;
 }
 .compiled pre {
   padding: 14px 16px;

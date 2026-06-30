@@ -68,7 +68,7 @@ function Result({ e }: { e: Experiment }) {
       <section className="block">
         <h2>Strategy</h2>
         <div className="sheet">
-          <Editor label="Strategy" value={e.source} onChange={() => {}} diagnostics={[]} />
+          <Editor label="Strategy" value={e.source} diagnostics={[]} />
         </div>
       </section>
     </>

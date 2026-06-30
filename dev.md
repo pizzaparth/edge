@@ -369,3 +369,4 @@ Notes on decisions and problems, newest last.
 - Browser tests found that software rendering blocked the page for five seconds. The page now shows a picture when there is no graphics card, and lowers the detail when frames are slow.
 - A released program looked for the lab at a path on the computer that built it. It now looks in its own folder first.
 - The third design tried a mint and then a blush background. Solid white replaced both, so that only the dice and the playground carry colour.
+- The lab listed the functions but never explained the language around them. The editor now suggests what can come next, and a guide beside it covers every part. Both read the engine's own reference, so they cannot fall behind it.

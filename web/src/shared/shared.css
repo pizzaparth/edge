@@ -58,3 +58,104 @@
   line-height: 1.5;
   color: var(--soft);
 }
+
+.tabs {
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-bottom: 22px;
+}
+.tabs button {
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--soft);
+}
+.tabs button:hover {
+  color: var(--ink);
+}
+.tabs button[aria-pressed="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+}
+
+/* Suggestions while typing */
+.suggest {
+  position: absolute;
+  z-index: 10;
+  width: 330px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  color: #3d0a2b;
+  box-shadow:
+    0 0 0 1px rgb(61 10 43 / 12%),
+    0 16px 40px rgb(61 10 43 / 22%);
+}
+.suggest [role="listbox"] {
+  max-height: 178px;
+  overflow: auto;
+  padding: 6px;
+}
+.suggest [role="option"] {
+  padding: 3px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.suggest [aria-selected="true"] {
+  background: #dc1c4b;
+  color: #fff;
+}
+.suggest p {
+  padding: 10px 16px 13px;
+  border-top: 1px solid rgb(61 10 43 / 12%);
+  color: #7b4c67;
+  font: 14px / 1.4 var(--sans);
+}
+.suggest p code {
+  display: block;
+  margin-bottom: 3px;
+  color: #3d0a2b;
+  font-size: 13px;
+}
+
+/* The language on one page */
+.guide dl {
+  max-height: 400px;
+  overflow: auto;
+  font-size: 15px;
+}
+.guide dl > div {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.guide dt,
+.guide dt button {
+  font: 14px / 1.6 var(--code);
+  color: var(--good);
+}
+.guide dt {
+  white-space: pre-wrap;
+}
+.guide dt button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.guide dt button:hover {
+  text-decoration: underline;
+}
+.guide dd {
+  color: var(--soft);
+  line-height: 1.45;
+}
+.guide .hint {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--soft);
+}
