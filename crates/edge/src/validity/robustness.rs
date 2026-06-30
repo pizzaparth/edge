@@ -138,8 +138,8 @@ pub fn neighbours(ast: &Strategy) -> Vec<(String, Strategy)> {
     out
 }
 
-/// Sharpe ratio of each nearby version up to day `to`.
-pub fn sensitivity(ast: &Strategy, panel: &Panel, to: usize) -> Vec<Neighbour> {
+/// The returns of each nearby version up to day `to`, with what was changed.
+pub fn nearby_returns(ast: &Strategy, panel: &Panel, to: usize) -> Vec<(String, Vec<f64>)> {
     let schema = panel.schema();
     let returns = daily_returns(panel.close(), panel.days.len());
     let mut cache = Cache::new(32);
@@ -149,9 +149,9 @@ pub fn sensitivity(ast: &Strategy, panel: &Panel, to: usize) -> Vec<Neighbour> {
             let spec = next.spec;
             let signal = compile_ast(next, &schema)?.evaluate_with(panel, &mut cache);
             let targets = build_with(&signal, panel, &returns, &spec);
-            let s = simulate::run(&targets, &panel.market(), &spec);
-            let sharpe = if s.start < to { sharpe(&s.net[s.start..to]) } else { 0.0 };
-            Some(Neighbour { change, sharpe })
+            let mut s = simulate::run(&targets, &panel.market(), &spec);
+            s.net.truncate(to);
+            Some((change, s.net))
         })
         .collect()
 }

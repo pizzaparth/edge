@@ -5,6 +5,7 @@ use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 
 use edge::lab::experiment::{read, valid_id};
+use edge::lab::ledger::Entry;
 use serde_json::{Value, json};
 use tiny_http::{Header, Method, Request, Response, Server};
 
@@ -31,6 +32,19 @@ fn refuse(status: u16, message: &str) -> Reply {
 
 fn header<'a>(request: &'a Request, name: &'static str) -> Option<&'a str> {
     request.headers().iter().find(|h| h.field.equiv(name)).map(|h| h.value.as_str())
+}
+
+/// The text sent with a request, or the answer that refuses it.
+fn body(request: &mut Request) -> Result<String, Reply> {
+    let mut body = String::new();
+    let mut reader = request.as_reader().take(LIMIT + 1);
+    if reader.read_to_string(&mut body).is_err() {
+        return Err(refuse(400, "The request could not be read."));
+    }
+    if body.len() as u64 > LIMIT {
+        return Err(refuse(413, "The request is too large."));
+    }
+    Ok(body)
 }
 
 impl Lab {
@@ -106,6 +120,10 @@ impl Lab {
             (Method::Get, "experiments") => {
                 json(200, &serde_json::to_value(self.store.list()).expect("plain data"))
             }
+            (Method::Get, "ledger") => {
+                json(200, &serde_json::to_value(self.store.ledger()).expect("plain data"))
+            }
+            (Method::Post, "ledger") => self.log(request),
             (_, path) => match path.strip_prefix("experiments/").filter(|id| valid_id(id)) {
                 Some(id) if method == Method::Put => self.save(request, id),
                 Some(id) if method == Method::Delete => match self.store.remove(id) {
@@ -117,15 +135,25 @@ impl Lab {
         }
     }
 
+    fn log(&self, request: &mut Request) -> Reply {
+        let body = match body(request) {
+            Ok(body) => body,
+            Err(reply) => return reply,
+        };
+        match serde_json::from_str::<Entry>(&body) {
+            Err(_) => refuse(400, "This is not a line for the log."),
+            Ok(entry) => match self.store.log(&entry) {
+                Ok(()) => json(200, &json!({ "logged": entry.id })),
+                Err(e) => refuse(500, &e.to_string()),
+            },
+        }
+    }
+
     fn save(&self, request: &mut Request, id: &str) -> Reply {
-        let mut body = String::new();
-        let mut reader = request.as_reader().take(LIMIT + 1);
-        if reader.read_to_string(&mut body).is_err() {
-            return refuse(400, "The experiment could not be read.");
-        }
-        if body.len() as u64 > LIMIT {
-            return refuse(413, "The experiment is too large.");
-        }
+        let body = match body(request) {
+            Ok(body) => body,
+            Err(reply) => return reply,
+        };
         match read(&body) {
             Err(e) => refuse(400, &e.to_string()),
             Ok(e) if e.id != id => refuse(400, "The id does not match."),

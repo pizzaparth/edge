@@ -43,7 +43,7 @@ pub fn survivorship(panel: &Panel) -> Option<String> {
     let suspicious = panel.delisted.iter().all(|d| *d < 0) && companies >= 10 && years >= 5.0;
     suspicious.then(|| {
         format!(
-            "None of these {companies} assets stopped trading in {years:.0} years. Failed companies are probably missing, which makes results look better than they were."
+            "None of these {companies} assets stopped trading in {years:.0} years. Failed companies are probably missing, which makes results look better than they were. If these are not companies, give them another class, such as fx or rates."
         )
     })
 }

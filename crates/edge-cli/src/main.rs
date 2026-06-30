@@ -23,9 +23,11 @@ use edge::backtest::sharpe;
 use edge::data::build::Dataset;
 use edge::data::simulator::{Planted, Simulation};
 use edge::data::{csv, date, quality};
+use edge::discovery::nested::Nested;
 use edge::discovery::relations::{lead_lag, scan_features, scan_pairs, trade_pair};
 use edge::discovery::search::{Search, SearchOptions};
-use edge::lab::experiment::{self, Experiment, Origin, Setting, attempts_on, finish_search, rerun};
+use edge::lab::experiment::{self, Experiment, Origin, Setting, finish_search, rerun};
+use edge::lab::ledger::{Entry, market_key};
 use edge::lab::report::render;
 use edge::lang::diagnostic::Severity;
 use edge::lang::{Program, compile};
@@ -268,10 +270,13 @@ fn run(command: Command, store: &Store) -> Result<ExitCode> {
     match command {
         Command::Search { data, budget, families, counting } => {
             let (data, origin) = open(&data.data)?;
-            let earlier = counting.attempts + attempts_on(&store.list(), &data.panel.hash());
+            let mut past = store.past(&market_key(&origin, &data.panel));
+            past.attempts += counting.attempts;
             let options =
                 SearchOptions { budget, families, seed: counting.seed, ..SearchOptions::default() };
-            let mut search = Search::new(&data.panel, options)?;
+            let mut search = Search::new(&data.panel, options.clone())?;
+            // Written first, because a search that is interrupted has still shown its progress.
+            store.log(&Entry::started(&origin, &data.panel, &options, budget, &now()))?;
             let live = std::io::stderr().is_terminal();
             while search.step() {
                 if live && let Some(best) = search.best() {
@@ -286,6 +291,17 @@ fn run(command: Command, store: &Store) -> Result<ExitCode> {
                     let _ = std::io::stderr().flush();
                 }
             }
+            let mut again = Nested::new(&data.panel, &options);
+            while again.step()? {
+                if live {
+                    let (done, all) = again.progress();
+                    eprint!(
+                        "\r\x1b[2KRepeating the search at earlier dates, {} of {all}",
+                        done + 1
+                    );
+                    let _ = std::io::stderr().flush();
+                }
+            }
             if live {
                 eprint!("\r\x1b[2K");
             }
@@ -294,10 +310,10 @@ fn run(command: Command, store: &Store) -> Result<ExitCode> {
                 panel: &data.panel,
                 origin: &origin,
                 seed: counting.seed,
-                earlier,
+                past: &past,
                 created: &created,
             };
-            keep(store, &finish_search(setting, &search, 0)?)
+            keep(store, &finish_search(setting, &search, again.result().as_ref(), 0)?)
         }
         Command::Test { file, data, counting } => {
             let source = read_strategy(&file)?;
@@ -305,13 +321,14 @@ fn run(command: Command, store: &Store) -> Result<ExitCode> {
             if checked(&source, &data).is_none() {
                 return Ok(ExitCode::FAILURE);
             }
-            let earlier = counting.attempts + attempts_on(&store.list(), &data.panel.hash());
+            let mut past = store.past(&market_key(&origin, &data.panel));
+            past.attempts += counting.attempts;
             let created = now();
             let setting = Setting {
                 panel: &data.panel,
                 origin: &origin,
                 seed: counting.seed,
-                earlier,
+                past: &past,
                 created: &created,
             };
             keep(store, &experiment::test(setting, &source)?)
@@ -339,17 +356,16 @@ fn run(command: Command, store: &Store) -> Result<ExitCode> {
         }
         Command::Pairs { data } => {
             let panel = open(&data.data)?.0.panel;
-            let (locked, end) = (locked_start(&panel), panel.days.len());
-            say!("Pair                 p, adjusted   half-life   Sharpe before and after the lock");
+            let locked = locked_start(&panel);
+            say!("Pair                 p, adjusted   half-life   Sharpe before the lock");
             for p in scan_pairs(&panel, locked).iter().take(12) {
                 let r = trade_pair(&panel, &p.a, &p.b)?.returns;
                 say!(
-                    "{:<20} {:>11.3} {:>6.0} days   {:>6.2} {:>6.2}",
+                    "{:<20} {:>11.3} {:>6.0} days   {:>6.2}",
                     format!("{} / {}", p.a, p.b),
                     p.adjusted,
                     p.half_life,
-                    tidy(sharpe(&r[252..locked])),
-                    tidy(sharpe(&r[locked..end]))
+                    tidy(sharpe(&r[252..locked]))
                 );
             }
             Ok(ExitCode::SUCCESS)

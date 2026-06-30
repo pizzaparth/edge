@@ -8,12 +8,12 @@ use edge::backtest::{measure, simulate, targets};
 use edge::data::build::Dataset;
 use edge::data::{Class, Panel, csv, quality};
 use edge::discovery::grammar::FAMILIES;
+use edge::discovery::nested::Nested;
 use edge::discovery::relations as rel;
 use edge::discovery::search::{Search, SearchOptions};
 use edge::discovery::symbolic::SymbolicOptions;
-use edge::lab::experiment::{
-    self as lab, Attempt, Experiment, Origin, Setting, attempts_on, finish_search,
-};
+use edge::lab::experiment::{self as lab, Experiment, Origin, Setting, finish_search};
+use edge::lab::ledger::{Entry, Past, market_key};
 use edge::lab::report::{assumptions, describe, render};
 use edge::lang::functions::FUNCTIONS;
 use edge::lang::parser::SETTINGS;
@@ -82,20 +82,28 @@ enum Request<'a> {
         key: &'a str,
         source: String,
         seed: u32,
-        earlier: usize,
+        past: Past,
         created: String,
     },
     SearchStart {
         key: &'a str,
         options: SearchOptions,
     },
-    SearchStep,
+    /// Do a little more of the search, and then of its repeats at earlier dates.
+    SearchStep {
+        key: &'a str,
+    },
     SearchFinish {
         key: &'a str,
         seed: u32,
-        earlier: usize,
+        past: Past,
         created: String,
         choice: usize,
+    },
+    /// The line that a search leaves in the log when it is stopped before the end.
+    SearchStop {
+        key: &'a str,
+        created: String,
     },
     /// Everything the charts of one result need.
     Series {
@@ -112,9 +120,14 @@ enum Request<'a> {
         series: Vec<Series>,
         drawdown_limit: Option<f64>,
     },
-    Attempts {
-        made: Vec<Attempt<'a>>,
-        hash: &'a str,
+    /// The line that an experiment leaves in the log.
+    Entry {
+        experiment: Box<Experiment>,
+    },
+    /// What the log says about one market.
+    Past {
+        entries: Vec<Entry>,
+        market: &'a str,
     },
     /// Check the text of an experiment file.
     Read {
@@ -157,6 +170,8 @@ struct Open {
 pub struct Engine {
     open: HashMap<String, Open>,
     search: Option<Search>,
+    /// The same search at earlier points in time, once the main one has finished.
+    again: Option<Nested>,
 }
 
 fn value(v: impl serde::Serialize) -> Value {
@@ -201,6 +216,7 @@ impl Engine {
                 let answer = json!({
                     "name": p.name,
                     "hash": p.hash(),
+                    "market": market_key(&origin, p),
                     "days": p.days,
                     "locked": locked_start(p),
                     "columns": p.columns.iter().map(|c| &c.name).collect::<Vec<_>>(),
@@ -240,7 +256,8 @@ impl Engine {
             }
             Request::Pair { key, a, b } => {
                 let p = self.panel(key)?;
-                let trade = rel::trade_pair(p, &a, &b)?;
+                // The trade shows a result, so it stops where the locked years begin.
+                let trade = rel::trade_pair(&p.until(locked_start(p)), &a, &b)?;
                 let at = |s: &str| p.assets.iter().position(|x| x.symbol == s);
                 let returns = p.returns();
                 let (Some(i), Some(j)) = (at(&a), at(&b)) else {
@@ -297,22 +314,35 @@ impl Engine {
                 let (program, panel) = self.program(key, &source)?;
                 preview(&program, &panel, attempts)?
             }
-            Request::Test { key, source, seed, earlier, created } => {
+            Request::Test { key, source, seed, past, created } => {
                 let open = self.get(key)?;
-                value(lab::test(setting(open, seed, earlier, &created), &source)?)
+                value(lab::test(setting(open, seed, &past, &created), &source)?)
             }
             Request::SearchStart { key, options } => {
                 let search = Search::new(self.panel(key)?, options)?;
                 self.search = Some(search);
+                self.again = None;
                 Value::Null
             }
-            Request::SearchStep => {
+            Request::SearchStep { key } => {
                 let search =
                     self.search.as_mut().ok_or_else(|| Error::new("No search is running."))?;
                 let before = search.trials.len();
-                let more = search.step();
+                let more = match &mut self.again {
+                    Some(again) => again.step()?,
+                    None => {
+                        if !search.step() {
+                            let open = self.open.get(key);
+                            let open =
+                                open.ok_or_else(|| Error::new("This dataset is not open."))?;
+                            self.again = Some(Nested::new(&open.dataset.panel, &search.options));
+                        }
+                        true
+                    }
+                };
                 json!({
                     "more": more,
+                    "again": self.again.as_ref().map(Nested::progress),
                     "done": search.trials.len(),
                     "budget": search.options.budget,
                     "generation": search.generation,
@@ -320,13 +350,22 @@ impl Engine {
                     "fresh": &search.trials[before..],
                 })
             }
-            Request::SearchFinish { key, seed, earlier, created, choice } => {
+            Request::SearchFinish { key, seed, past, created, choice } => {
                 let search =
                     self.search.as_ref().ok_or_else(|| Error::new("No search is running."))?;
                 let open = self.get(key)?;
-                let e = finish_search(setting(open, seed, earlier, &created), search, choice)?;
+                let rolling = self.again.as_ref().and_then(Nested::result);
+                let setting = setting(open, seed, &past, &created);
+                let e = finish_search(setting, search, rolling.as_ref(), choice)?;
                 let finalists: Vec<usize> = search.finalists().iter().map(|t| t.id).collect();
                 json!({ "experiment": e, "finalists": finalists })
+            }
+            Request::SearchStop { key, created } => {
+                let search =
+                    self.search.as_ref().ok_or_else(|| Error::new("No search is running."))?;
+                let open = self.get(key)?;
+                let (panel, tried) = (&open.dataset.panel, search.trials.len());
+                value(Entry::started(&open.origin, panel, &search.options, tried, &created))
             }
             Request::Series { returns, days, locked, seed } => {
                 series(&returns, &days, locked, seed)?
@@ -336,7 +375,8 @@ impl Engine {
                 walk(&program, &panel)?
             }
             Request::Allocate { series, drawdown_limit } => combine(&series, drawdown_limit)?,
-            Request::Attempts { made, hash } => json!(attempts_on(made, hash)),
+            Request::Entry { experiment } => value(Entry::of(&experiment)),
+            Request::Past { entries, market } => value(Past::of(&entries, market)),
             Request::Read { text } => value(lab::read(&text)?),
             Request::Report { experiment } => json!(render(&experiment)?),
             Request::Rerun { key, experiment } => value(lab::rerun(&experiment, self.panel(key)?)?),
@@ -344,8 +384,8 @@ impl Engine {
     }
 }
 
-fn setting<'a>(open: &'a Open, seed: u32, earlier: usize, created: &'a str) -> Setting<'a> {
-    Setting { panel: &open.dataset.panel, origin: &open.origin, seed, earlier, created }
+fn setting<'a>(open: &'a Open, seed: u32, past: &'a Past, created: &'a str) -> Setting<'a> {
+    Setting { panel: &open.dataset.panel, origin: &open.origin, seed, past, created }
 }
 
 /// Every `n`th value, always with the last one. Charts do not need thousands of points.
@@ -467,7 +507,9 @@ fn series(returns: &[f64], days: &[i32], locked: usize, seed: u32) -> Result<Val
 }
 
 /// Re-choose the settings every two years from the six years before, and see what they earn next.
-fn walk(program: &Program, panel: &Panel) -> Result<Value> {
+/// This is a tool for choosing, so it must not show anything from the locked years.
+fn walk(program: &Program, dataset: &Panel) -> Result<Value> {
+    let panel = &dataset.until(locked_start(dataset));
     let schema = panel.schema();
     let mut names = vec!["as written".to_string()];
     let mut programs = vec![program.clone()];

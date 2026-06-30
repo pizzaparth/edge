@@ -1,6 +1,6 @@
 //! Recursive descent parser.
 
-use super::ast::{BinaryOp, Expr, Kind, Let, Rebalance, Span, Spec, Strategy, Weights};
+use super::ast::{BinaryOp, Expr, Kind, Let, Rebalance, Span, Spec, Strategy, Weights, limits};
 use super::diagnostic::Problem;
 use super::lexer::{Token, TokenKind, tokenize};
 use crate::data::Class;
@@ -375,21 +375,21 @@ pub const SETTINGS: [Setting; 11] = [
         "volatility 10%",
         &["none"],
         "Sizes positions to aim for this much movement a year, or none.",
-        |s, t| optional(t, 0.005, 1.0).map(|v| s.volatility = v),
+        |s, t| optional(t, limits::VOLATILITY).map(|v| s.volatility = v),
     ),
     setting(
         "leverage",
         "leverage 2",
         &[],
         "The most that all positions together may be worth, as a multiple of the money. The default is 1, or 4 with a volatility target.",
-        |s, t| amount(t, 0.01, 20.0).map(|v| s.leverage = v),
+        |s, t| amount(t, limits::LEVERAGE).map(|v| s.leverage = v),
     ),
     setting(
         "max_weight",
         "max_weight 25%",
         &[],
         "The most money that one asset may get.",
-        |s, t| amount(t, 0.001, 20.0).map(|v| s.max_weight = v),
+        |s, t| amount(t, limits::MAX_WEIGHT).map(|v| s.max_weight = v),
     ),
     setting(
         "rebalance",
@@ -411,28 +411,28 @@ pub const SETTINGS: [Setting; 11] = [
         "cost 2bps",
         &[],
         "The price of every trade. 1bps is 0.01%. The default is 2bps.",
-        |s, t| amount(t, 0.0, 0.05).map(|v| s.cost = v),
+        |s, t| amount(t, limits::COST).map(|v| s.cost = v),
     ),
     setting(
         "impact",
         "impact 0.1",
         &[],
         "How much large trades push the price against you. It needs volume in the data. The default is 0.",
-        |s, t| amount(t, 0.0, 10.0).map(|v| s.impact = v),
+        |s, t| amount(t, limits::IMPACT).map(|v| s.impact = v),
     ),
     setting(
         "borrow",
         "borrow 50bps",
         &[],
         "The yearly fee for selling short. The default is 0.",
-        |s, t| amount(t, 0.0, 0.5).map(|v| s.borrow = v),
+        |s, t| amount(t, limits::BORROW).map(|v| s.borrow = v),
     ),
     setting(
         "max_drawdown",
         "max_drawdown 20%",
         &["none"],
         "Sells everything for a while after a loss of this size, or none.",
-        |s, t| optional(t, 0.01, 1.0).map(|v| s.max_drawdown = v),
+        |s, t| optional(t, limits::MAX_DRAWDOWN).map(|v| s.max_drawdown = v),
     ),
 ];
 
@@ -444,7 +444,7 @@ fn flag(t: &Token) -> Result<bool, String> {
     }
 }
 
-fn amount(t: &Token, low: f64, high: f64) -> Result<f64, String> {
+fn amount(t: &Token, (low, high): (f64, f64)) -> Result<f64, String> {
     match t.kind {
         TokenKind::Number(v) if (low..=high).contains(&v) => Ok(v),
         TokenKind::Number(_) => {
@@ -454,6 +454,6 @@ fn amount(t: &Token, low: f64, high: f64) -> Result<f64, String> {
     }
 }
 
-fn optional(t: &Token, low: f64, high: f64) -> Result<Option<f64>, String> {
-    if t.text == "none" { Ok(None) } else { amount(t, low, high).map(Some) }
+fn optional(t: &Token, range: (f64, f64)) -> Result<Option<f64>, String> {
+    if t.text == "none" { Ok(None) } else { amount(t, range).map(Some) }
 }

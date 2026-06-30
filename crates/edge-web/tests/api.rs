@@ -54,7 +54,7 @@ fn every_view_gets_its_data() {
 #[test]
 fn experiments_from_start_to_finish() {
     let e = &mut opened();
-    let test = json!({ "op": "test", "key": "m", "source": TREND, "seed": 1, "earlier": 3, "created": "2026-01-01" });
+    let test = json!({ "op": "test", "key": "m", "source": TREND, "seed": 1, "past": { "attempts": 3, "opened": [] }, "created": "2026-01-01" });
     let a = call(e, test).unwrap();
     assert_eq!(
         (a["attempts"].as_u64(), a["result"]["verdict"].as_str()),
@@ -65,14 +65,17 @@ fn experiments_from_start_to_finish() {
     call(e, json!({ "op": "searchStart", "key": "m", "options": options })).unwrap();
     let mut seen = 0;
     loop {
-        let step = call(e, json!({ "op": "searchStep" })).unwrap();
+        let step = call(e, json!({ "op": "searchStep", "key": "m" })).unwrap();
         seen += step["fresh"].as_array().unwrap().len();
         if step["more"] == false {
+            assert_eq!(step["again"], json!([5, 5]));
             break;
         }
     }
     assert_eq!(seen, 60);
-    let finish = json!({ "op": "searchFinish", "key": "m", "seed": 2, "earlier": 0, "created": "", "choice": 0 });
+    let stopped = call(e, json!({ "op": "searchStop", "key": "m", "created": "" })).unwrap();
+    assert_eq!((&stopped["attempts"], &stopped["opened"]), (&json!(60), &Value::Null));
+    let finish = json!({ "op": "searchFinish", "key": "m", "seed": 2, "past": { "attempts": 0, "opened": [] }, "created": "", "choice": 0 });
     let b = call(e, finish).unwrap()["experiment"].clone();
     assert_eq!(b["search"]["trials"].as_array().unwrap().len(), 60);
 
@@ -96,13 +99,13 @@ fn experiments_from_start_to_finish() {
     let c = call(e, json!({ "op": "allocate", "series": series, "drawdownLimit": 0.2 })).unwrap();
     assert_eq!(c["methods"].as_array().unwrap().len(), 6);
 
-    let made = json!([
-        { "hash": "x", "source": "a\n\"quoted\"", "trials": null },
-        { "hash": "x", "source": "a\n\"quoted\"", "trials": null },
-        { "hash": "x", "source": "b", "trials": 100 },
-        { "hash": "y", "source": "c", "trials": 7 },
-    ]);
-    assert_eq!(call(e, json!({ "op": "attempts", "made": made, "hash": "x" })).unwrap(), 101);
+    let entries: Vec<Value> = [&a, &a, &b]
+        .iter()
+        .map(|x| call(e, json!({ "op": "entry", "experiment": x })).unwrap())
+        .collect();
+    let past = call(e, json!({ "op": "past", "entries": entries, "market": "macro" })).unwrap();
+    assert_eq!(past["attempts"], 61);
+    assert_eq!(past["opened"].as_array().unwrap().len(), 2);
 }
 
 #[test]
@@ -116,7 +119,7 @@ fn problems_are_answered_and_not_thrown() {
             json!({ "op": "preview", "key": "m", "source": "signal close", "attempts": 1 }),
             "cannot be compared",
         ),
-        (json!({ "op": "searchStep" }), "No search"),
+        (json!({ "op": "searchStep", "key": "m" }), "No search"),
         (json!({ "op": "read", "text": "{}" }), "not an Edge experiment"),
         (json!({ "op": "allocate", "series": [], "drawdownLimit": null }), "at least two"),
         (json!({ "op": "race", "key": "m", "source": TREND }), "could not start"),

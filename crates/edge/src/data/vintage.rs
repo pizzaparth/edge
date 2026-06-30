@@ -32,6 +32,22 @@ impl PointInTime {
         self.readable(day).iter().max_by_key(|r| r.effective).map(|r| r.value)
     }
 
+    /// `latest` for each of these days, which must be in order. This takes one pass.
+    pub fn latest_on(&self, days: &[i32]) -> Vec<Option<f64>> {
+        let mut rows = self.rows.iter().peekable();
+        let mut best: Option<&Vintage> = None;
+        days.iter()
+            .map(|&day| {
+                while let Some(r) = rows.next_if(|r| r.known <= day) {
+                    if best.is_none_or(|b| r.effective >= b.effective) {
+                        best = Some(r);
+                    }
+                }
+                best.map(|b| b.value)
+            })
+            .collect()
+    }
+
     /// The history as it looked on `day`, with only the revisions published by then.
     pub fn as_of(&self, day: i32) -> BTreeMap<i32, f64> {
         self.readable(day).iter().map(|r| (r.effective, r.value)).collect()

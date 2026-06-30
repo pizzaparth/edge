@@ -8,6 +8,7 @@ use super::date::day_of;
 use super::panel::{ActionKind, Class, Source};
 use crate::math::fp::exp;
 use crate::math::random::Random;
+use crate::{Error, Result};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -37,6 +38,22 @@ impl Default for Simulation {
 }
 
 const SECTORS: usize = 6;
+
+impl Simulation {
+    /// Options can come from a file, and must not ask for more than a computer can hold.
+    pub fn check(&self) -> Result<()> {
+        let valid = (1..=500).contains(&self.assets)
+            && (0.5..=60.0).contains(&self.years)
+            && (0.0..=1.0).contains(&self.strength);
+        if valid {
+            Ok(())
+        } else {
+            Err(Error::new(
+                "A made-up market needs 1 to 500 companies, half a year to 60 years, and a strength from 0 to 1.",
+            ))
+        }
+    }
+}
 
 pub fn simulate(options: &Simulation) -> Dataset {
     let mut rng = Random::new(options.seed);

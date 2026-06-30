@@ -197,7 +197,35 @@ impl Default for Spec {
     }
 }
 
+/// Lowest and highest value of each number in a portfolio.
+pub mod limits {
+    pub const VOLATILITY: (f64, f64) = (0.005, 1.0);
+    pub const LEVERAGE: (f64, f64) = (0.01, 20.0);
+    pub const MAX_WEIGHT: (f64, f64) = (0.001, 20.0);
+    pub const COST: (f64, f64) = (0.0, 0.05);
+    pub const IMPACT: (f64, f64) = (0.0, 10.0);
+    pub const BORROW: (f64, f64) = (0.0, 0.5);
+    pub const MAX_DRAWDOWN: (f64, f64) = (0.01, 1.0);
+}
+
 impl Spec {
+    /// Are all numbers inside their limits? The parser makes sure of it for text. Settings that
+    /// come from a file have to be checked.
+    pub fn valid(&self) -> bool {
+        use limits::{BORROW, COST, IMPACT, LEVERAGE, MAX_DRAWDOWN, MAX_WEIGHT, VOLATILITY};
+        [
+            (Some(self.leverage), LEVERAGE),
+            (Some(self.max_weight), MAX_WEIGHT),
+            (Some(self.cost), COST),
+            (Some(self.impact), IMPACT),
+            (Some(self.borrow), BORROW),
+            (self.volatility, VOLATILITY),
+            (self.max_drawdown, MAX_DRAWDOWN),
+        ]
+        .iter()
+        .all(|(value, (low, high))| value.is_none_or(|v| (*low..=*high).contains(&v)))
+    }
+
     /// Leverage used when a strategy does not set it. Reaching a volatility target usually takes
     /// more than 1x exposure in quiet markets.
     pub fn default_leverage(volatility: Option<f64>) -> f64 {

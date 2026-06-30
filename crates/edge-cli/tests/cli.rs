@@ -77,7 +77,7 @@ fn mistakes_are_explained() {
     for (args, message) in [
         (vec!["test", "missing.edge"], "Cannot read missing.edge"),
         (vec!["data", "--data", "nothing.csv"], "no dataset or file"),
-        (vec!["search", "--budget", "3"], "at least 20"),
+        (vec!["search", "--budget", "3"], "20 to 100,000"),
         (vec!["search", "--families", "magic"], "\"magic\""),
         (vec!["show", "abc"], "No run starts with"),
         (vec!["data", "--data", "sim:1:magic"], "none, momentum, or reversal"),

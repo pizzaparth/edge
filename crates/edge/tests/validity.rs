@@ -28,7 +28,7 @@ fn history(rows: impl IntoIterator<Item = Vec<f64>>) -> History {
 fn deflated_sharpe_ratio() {
     // The worked example of Bailey and Lopez de Prado (2014): a Sharpe ratio of 2.5, 100 trials
     // with variance 1/2, and five years of 250 days.
-    let benchmark = expected_maximum(100, 0.5 / 250.0);
+    let benchmark = expected_maximum(100.0, 0.5 / 250.0);
     assert!((benchmark - 0.1132).abs() < 1e-4);
     let track = Track { ratio: 2.5 / 250f64.sqrt(), n: 1250.0, skew: -3.0, kurtosis: 10.0 };
     assert!((track.confidence_above(benchmark) - 0.9004).abs() < 1e-3);
@@ -36,7 +36,7 @@ fn deflated_sharpe_ratio() {
     let mut rng = Random::new(1);
     let best = |rng: &mut Random| (0..200).map(|_| rng.normal()).fold(f64::MIN, f64::max);
     let average = (0..4000).map(|_| best(&mut rng)).sum::<f64>() / 4000.0;
-    assert!((expected_maximum(200, 1.0) - average).abs() < 0.04);
+    assert!((expected_maximum(200.0, 1.0) - average).abs() < 0.04);
 }
 
 #[test]
@@ -85,9 +85,10 @@ fn tests_on_all_attempts() {
     assert!(real.probability < 0.02);
 
     let false_alarms =
-        (0..60).filter(|i| superior_ability(&set(20, 300, None), 200, *i).p < 0.05).count();
+        (0..60).filter(|i| superior_ability(&set(20, 300, None), None, 200, *i).p < 0.05).count();
     assert!(false_alarms <= 8, "{false_alarms}");
-    assert!(superior_ability(&set(20, 300, Some(3)), 400, 1).p < 0.02);
+    let skilled = superior_ability(&set(20, 300, Some(3)), Some(3), 400, 1);
+    assert!(skilled.p < 0.02 && skilled.chosen.unwrap() < 0.02);
 }
 
 #[test]
@@ -190,4 +191,115 @@ fn too_little_data_is_explained() {
     let error = judge(&program(MOMENTUM), &short, &JudgeOptions::default()).err().unwrap();
     assert!(error.to_string().contains("too little data"));
     assert_eq!(weekly(&[0.1; 12]).len(), 2);
+}
+
+/// The chosen attempt is judged against the luckiest of all of them, whichever one it is.
+#[test]
+fn the_chosen_attempt_is_compared_with_the_luckiest() {
+    let mut rng = Random::new(5);
+    let mut passes = 0;
+    for seed in 0..80 {
+        let mut history = History::default();
+        let mut best = (0, f64::NEG_INFINITY);
+        for i in 0..40 {
+            let row: Vec<f32> = (0..250).map(|_| (0.01 * rng.normal()) as f32).collect();
+            let z = edge::backtest::sharpe(&row.iter().map(|v| f64::from(*v)).collect::<Vec<_>>());
+            if z > best.1 {
+                best = (i, z);
+            }
+            history.push(&row);
+        }
+        let p = superior_ability(&history, Some(best.0), 200, seed).chosen.unwrap();
+        passes += usize::from(p < 0.05);
+        // Any other attempt looks worse than the best one.
+        let other = superior_ability(&history, Some((best.0 + 1) % 40), 200, seed).chosen.unwrap();
+        assert!(other >= p);
+    }
+    // On short histories this test approves the best of 40 lucky attempts in 9% of tries instead of
+    // 5%, which is about 7 of 80. That is why the verdict does not rest on it.
+    assert!(passes <= 14, "{passes} of 80");
+}
+
+#[test]
+fn periods_follow_each_other_and_never_overlap() {
+    use edge::validity::rolling::periods;
+    let p = periods(5000, 1000);
+    assert_eq!(p.last(), Some(&(4000, 5000)));
+    assert_eq!(p.len(), 5);
+    assert!(p.windows(2).all(|w| w[0].1 == w[1].0));
+    assert!(p.iter().all(|(cut, stop)| *cut >= 1000 && *cut == stop * 4 / 5));
+    assert!(periods(1100, 1000).is_empty());
+}
+
+#[test]
+fn rolling_choices_use_only_the_past() {
+    use edge::validity::rolling::Rolling;
+    let p = market(21, 5, 8.0);
+    // One version is good until day 1000 and bad after it. The other is the opposite.
+    let noise = |d: usize| if d.is_multiple_of(2) { 0.001 } else { -0.001 };
+    let version = |sign: f64| {
+        (0..1600).map(|d| (if d < 1000 { sign } else { -sign }) * 0.001 + noise(d)).collect()
+    };
+    let versions = [("early".to_string(), version(1.0)), ("late".to_string(), version(-1.0))];
+    let r = Rolling::choosing(&versions, &p, 0, 1600).unwrap();
+    // In hindsight "late" is right for the days after 1000, but nobody could know that then.
+    let fold = r.folds.iter().find(|f| f.from == edge::data::date::format(p.days[1024])).unwrap();
+    assert_eq!(fold.chosen, "early");
+    assert!(fold.train > 0.0 && fold.test < 0.0);
+}
+
+/// The repeats of a search must not change when the days after them do.
+#[test]
+fn repeated_searches_do_not_see_the_future() {
+    use edge::discovery::nested::{Nested, run};
+    use edge::discovery::search::SearchOptions;
+    let p = planted(7, 20, 12.0, Planted::Reversal, 0.05);
+    let options = SearchOptions { budget: 40, population: 12, ..Default::default() };
+    let whole = run(&p, &options).unwrap().unwrap();
+    assert!(whole.searched && whole.folds.len() >= 3);
+    // Damage every price after the first repeat has ended.
+    let mut nested = Nested::new(&p, &options);
+    while nested.progress().0 == 0 {
+        nested.step().unwrap();
+    }
+    let end = &whole.folds[0].to;
+    let mut q = p.clone();
+    let (t, day) = (q.days.len(), edge::data::date::parse(end).unwrap());
+    let from = q.days.partition_point(|d| *d <= day);
+    for c in &mut q.columns {
+        for row in c.data.chunks_exact_mut(t) {
+            row[from..].iter_mut().for_each(|v| *v *= 3.0);
+        }
+    }
+    let damaged = run(&q, &options).unwrap().unwrap();
+    assert_eq!(damaged.folds[0].chosen, whole.folds[0].chosen);
+    assert_eq!(damaged.folds[0].test, whole.folds[0].test);
+}
+
+/// Each strategy that has seen the locked years makes them worth less to the next one.
+#[test]
+fn looking_again_raises_the_bar() {
+    let p = planted(4, 60, 14.0, Planted::Momentum, 0.02);
+    let look = |openings| {
+        let options = JudgeOptions { openings, quick: true, ..Default::default() };
+        let j = judge(&program(MOMENTUM), &p, &options).unwrap().0;
+        let check = j.checks.into_iter().find(|c| c.id == "locked").unwrap();
+        (check.status, check.finding)
+    };
+    let (first, thousandth) = (look(1), look(1000));
+    assert!(!first.1.contains("shown these years"));
+    assert!(thousandth.1.contains("1,000 strategies"), "{}", thousandth.1);
+    assert_eq!((first.0, thousandth.0), (Status::Pass, Status::Warn), "{}", thousandth.1);
+}
+
+/// A list without any failed company was drawn up with hindsight, and no test can undo that.
+#[test]
+fn a_list_of_survivors_is_never_approved() {
+    let p = planted(4, 60, 14.0, Planted::Momentum, 0.05);
+    let alive: Vec<String> =
+        (0..60).filter(|a| p.delisted[*a] < 0).map(|a| p.assets[a].symbol.clone()).collect();
+    let listed = p.select(|a| alive.contains(&a.symbol));
+    let j = verdict(&listed, 5, true);
+    assert_eq!(j.verdict, Verdict::Inconclusive, "{}", j.summary);
+    assert!(j.summary.contains("includes the failures"), "{}", j.summary);
 }

@@ -45,11 +45,11 @@ impl Track {
 
 /// The best ratio to expect from `trials` strategies without skill, whose ratios have this
 /// variance.
-pub fn expected_maximum(trials: usize, variance: f64) -> f64 {
-    if trials <= 1 {
+pub fn expected_maximum(trials: f64, variance: f64) -> f64 {
+    if trials <= 1.0 {
         return 0.0;
     }
-    let n = trials as f64;
+    let n = trials;
     let reach = (1.0 - EULER_GAMMA) * normal_inv(1.0 - 1.0 / n)
         + EULER_GAMMA * normal_inv(1.0 - 1.0 / (n * E));
     variance.sqrt() * reach
@@ -67,7 +67,16 @@ pub struct Deflated {
 
 /// Deflated Sharpe ratio. The attempts are assumed to have no skill, so their ratios vary by
 /// `1 / n` around zero.
+///
+/// `trials` is the raw number of attempts. Related attempts are worth less than separate ones, so
+/// this asks for too much rather than too little. `edge-bench` measures it against the
+/// alternatives, and `docs/VALIDATION.md` explains the choice.
 pub fn deflated(returns: &[f64], trials: usize) -> Deflated {
+    deflated_by(returns, trials as f64)
+}
+
+/// The same, for a number of attempts that need not be whole.
+pub fn deflated_by(returns: &[f64], trials: f64) -> Deflated {
     let track = Track::of(returns);
     let benchmark = expected_maximum(trials, 1.0 / track.n);
     let year = 252f64.sqrt();
@@ -79,7 +88,8 @@ pub fn deflated(returns: &[f64], trials: usize) -> Deflated {
 }
 
 /// Number of independent attempts behind a set of related ones. A hundred copies of one strategy
-/// are one attempt.
+/// are one attempt. The verdict does not use this. The validation study compares it with the rule
+/// that the verdict does use.
 pub fn effective_trials(history: &History) -> f64 {
     let shared = f64::max(0.0, average_correlation(history));
     f64::max(1.0, shared + (1.0 - shared) * history.len() as f64)

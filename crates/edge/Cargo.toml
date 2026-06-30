@@ -12,6 +12,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 sha2 = "0.11"
 
+[build-dependencies]
+sha2 = "0.11"
+
 [dev-dependencies]
 wasmi = "2"
 

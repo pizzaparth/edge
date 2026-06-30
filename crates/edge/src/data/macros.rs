@@ -70,6 +70,9 @@ pub fn bond_index(rows: &[(i32, f64, f64)], years: f64) -> Vec<(i32, f64)> {
 pub fn load(text: &str) -> Result<Dataset> {
     let rows = csv::parse(text);
     let damaged = || Error::new("The macro dataset is damaged.");
+    if rows.len() < 3 || rows.iter().any(|r| r.len() != rows[0].len()) {
+        return Err(damaged());
+    }
     let days = rows[1..]
         .iter()
         .map(|r| date::parse(&r[0]).ok_or_else(damaged))

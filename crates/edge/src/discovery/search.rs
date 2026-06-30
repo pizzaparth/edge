@@ -33,6 +33,26 @@ pub struct SearchOptions {
     pub max_size: usize,
 }
 
+impl SearchOptions {
+    /// Options can come from a file, and must not ask for more than a computer can do.
+    pub fn check(&self) -> Result<()> {
+        if let Some(unknown) = self.families.iter().find(|w| !FAMILIES.iter().any(|f| f.key == **w))
+        {
+            return Err(Error::new(format!("There is no family called \"{unknown}\".")));
+        }
+        if !(20..=100_000).contains(&self.budget) {
+            return Err(Error::new("A search needs a budget of 20 to 100,000 strategies."));
+        }
+        if !(4..=10_000).contains(&self.population) || !(1..=200).contains(&self.max_size) {
+            return Err(Error::new("The size of this search is outside the allowed range."));
+        }
+        if !self.spec.valid() {
+            return Err(Error::new("A portfolio setting is outside its allowed range."));
+        }
+        Ok(())
+    }
+}
+
 impl Default for SearchOptions {
     fn default() -> SearchOptions {
         SearchOptions {
@@ -106,15 +126,10 @@ pub struct Search {
 
 impl Search {
     pub fn new(dataset: &Panel, options: SearchOptions) -> Result<Search> {
+        options.check()?;
         let locked = locked_start(dataset);
         let panel = dataset.until(locked);
         let wanted = &options.families;
-        if let Some(unknown) = wanted.iter().find(|w| !FAMILIES.iter().any(|f| f.key == **w)) {
-            return Err(Error::new(format!("There is no family called \"{unknown}\".")));
-        }
-        if options.budget < 20 {
-            return Err(Error::new("A search needs a budget of at least 20 strategies."));
-        }
         if locked < 1000 {
             return Err(Error::new("A search needs at least five years of daily data."));
         }

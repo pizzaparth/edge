@@ -296,3 +296,18 @@ fn actions_on_days_without_a_price() {
     assert!(absurd.panel.actions.is_empty());
     assert_eq!(absurd.issues[0].kind, IssueKind::Dividend);
 }
+
+/// A company that fails simply has no more rows in a file.
+#[test]
+fn prices_that_end_early_mean_that_trading_stopped() {
+    let mut text = String::from("date,A,B,C\n");
+    for d in 0..200 {
+        let day = date::format(day("2020-01-01") + d);
+        let b = if d < 100 { "5" } else { "" };
+        // A pause at the end is not a failure.
+        let c = if d < 180 { "7" } else { "" };
+        text += &format!("{day},{},{b},{c}\n", 10 + d % 3);
+    }
+    let p = csv::import(&text, "x.csv").unwrap().panel;
+    assert_eq!(p.delisted, [-1, 99, -1]);
+}

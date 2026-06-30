@@ -122,12 +122,19 @@ pub fn render(e: &Experiment) -> Result<String> {
     let (s, verb) = if e.attempts == 1 { ("", "counts") } else { ("s", "count") };
     let _ = write!(
         out,
-        "<h2>Data and method</h2>\n<p>{}: {} assets, traded from {} to {}. The period from {} was locked. It played no part in choosing the strategy and was opened once, for this report.</p>\n",
+        "<h2>Data and method</h2>\n<p>{}: {} assets, traded from {} to {}. The period from {} was locked. It played no part in choosing the strategy. {}</p>\n",
         escape(&e.dataset.name),
         e.dataset.assets,
         j.from,
         j.to,
-        j.locked
+        j.locked,
+        match j.openings {
+            0 | 1 => "It was opened once, for this report.".into(),
+            n => format!(
+                "It has now been opened for {} strategies, so this result has to be surer.",
+                thousands(n)
+            ),
+        }
     );
     out += &match &e.search {
         Some(s) => format!(
@@ -228,12 +235,18 @@ pub fn render(e: &Experiment) -> Result<String> {
 
     let _ = write!(
         out,
-        "<h2>Repeat this result</h2>\n<pre>edge rerun {0}</pre>\n<dl>\n<dt>Experiment</dt><dd>{0}</dd>\n<dt>Engine</dt><dd>{1}</dd>\n<dt>Seed</dt><dd>{2}</dd>\n<dt>Data</dt><dd>{3}</dd>\n<dt>Result</dt><dd>{4}</dd>\n</dl>\n</main>\n</body>\n</html>\n",
+        "<h2>Repeat this result</h2>\n<pre>edge rerun {0}</pre>\n<dl>\n<dt>Experiment</dt><dd>{0}</dd>\n<dt>Engine</dt><dd>{1}</dd>\n{5}<dt>Seed</dt><dd>{2}</dd>\n<dt>Data</dt><dd>{3}</dd>\n<dt>Result</dt><dd>{4}</dd>\n</dl>\n</main>\n</body>\n</html>\n",
         escape(&e.id),
         escape(&e.engine),
         e.seed,
         escape(&e.dataset.hash),
-        escape(&e.result_hash)
+        escape(&e.result_hash),
+        e.build.as_ref().map_or(String::new(), |b| format!(
+            "<dt>Source code</dt><dd>{}</dd>\n<dt>Built with</dt><dd>{}, for {}</dd>\n",
+            escape(&b.source),
+            escape(&b.compiler),
+            escape(&b.target)
+        ))
     );
     Ok(out)
 }

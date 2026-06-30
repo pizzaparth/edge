@@ -3,15 +3,49 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+use super::ledger::{Past, market_key};
 use crate::data::panel::hex;
 use crate::data::simulator::Simulation;
 use crate::data::{Panel, Unit, build::Dataset, macros, simulator};
+use crate::discovery::nested;
 use crate::discovery::search::{Search, SearchOptions, Trial, run as run_search, trial_source};
 use crate::lang::compile_or_explain;
+use crate::validity::rolling::Rolling;
 use crate::validity::{JudgeOptions, Judgement, judge};
 use crate::{Error, Result};
 
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Version of the file format. Files of older versions can still be read.
+const SCHEMA: u32 = 2;
+
+/// The code and the settings that an engine was built from.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Build {
+    /// SHA-256 of the engine's source code and of the versions of its dependencies. The same code
+    /// gives the same value on every system, in the browser too.
+    pub source: String,
+    /// The git commit, for builds made by CI.
+    pub commit: Option<String>,
+    pub compiler: String,
+    pub target: String,
+    pub profile: String,
+    /// Processor features that the compiler was allowed to use.
+    pub features: String,
+}
+
+impl Build {
+    pub fn current() -> Build {
+        Build {
+            source: env!("EDGE_SOURCE").into(),
+            commit: option_env!("EDGE_COMMIT").filter(|c| !c.is_empty()).map(String::from),
+            compiler: env!("EDGE_COMPILER").into(),
+            target: env!("EDGE_TARGET").into(),
+            profile: env!("EDGE_PROFILE").into(),
+            features: env!("EDGE_FEATURES").into(),
+        }
+    }
+}
 
 /// How to get a dataset again.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -28,7 +62,10 @@ impl Origin {
     pub fn open(&self, macro_csv: &str) -> Result<Dataset> {
         match self {
             Origin::Macro => macros::load(macro_csv),
-            Origin::Simulated { options } => Ok(simulator::simulate(options)),
+            Origin::Simulated { options } => {
+                options.check()?;
+                Ok(simulator::simulate(options))
+            }
             Origin::Import { name } => Err(Error::new(format!(
                 "This experiment used the file {name}. Open it again first."
             ))),
@@ -41,6 +78,9 @@ pub struct DatasetRecord {
     pub origin: Origin,
     pub name: String,
     pub hash: String,
+    /// Which market this is, whatever the version of the data. See the ledger.
+    #[serde(default)]
+    pub market: String,
     pub assets: usize,
     pub notes: Vec<String>,
     /// Name and unit of each column, which the strategy was compiled for.
@@ -79,6 +119,9 @@ pub struct Experiment {
     /// When it was run, as given by the caller. The engine does not read the clock.
     pub created: String,
     pub engine: String,
+    /// Missing in older files.
+    #[serde(default)]
+    pub build: Option<Build>,
     pub name: String,
     pub dataset: DatasetRecord,
     pub source: String,
@@ -99,36 +142,60 @@ pub struct Setting<'a> {
     pub panel: &'a Panel,
     pub origin: &'a Origin,
     pub seed: u32,
-    pub earlier: usize,
+    /// What was tried on this market before.
+    pub past: &'a Past,
     pub created: &'a str,
 }
 
 /// Judge one strategy and record it.
 pub fn test(setting: Setting, source: &str) -> Result<Experiment> {
-    record(setting, source, None)
+    record(setting, source, None, setting.past.openings(source))
 }
 
 /// Run a search, then judge its best candidate against every attempt that was made.
 pub fn search(setting: Setting, options: SearchOptions) -> Result<Experiment> {
+    let rolling = nested::run(setting.panel, &options)?;
     let found = run_search(setting.panel, options)?;
-    finish_search(setting, &found, 0)
+    finish_search(setting, &found, rolling.as_ref(), 0)
 }
 
-/// Judge one of the finalists of a finished search.
-pub fn finish_search(setting: Setting, found: &Search, choice: usize) -> Result<Experiment> {
+/// Judge one of the finalists of a finished search. `rolling` is the same search at earlier points
+/// in time.
+pub fn finish_search(
+    setting: Setting,
+    found: &Search,
+    rolling: Option<&Rolling>,
+    choice: usize,
+) -> Result<Experiment> {
+    let (source, id) = finalist(found, choice)?;
+    let openings = setting.past.openings(&source);
+    record(setting, &source, Some(Found { search: found, chosen: id, rolling }), openings)
+}
+
+fn finalist(found: &Search, choice: usize) -> Result<(String, usize)> {
     let finalists = found.finalists();
     let chosen = finalists.get(choice).ok_or_else(|| {
         Error::new("The search found no strategy that trades. Try a larger budget.")
     })?;
-    record(setting, &trial_source(chosen, &found.options.spec), Some((found, chosen.id)))
+    Ok((trial_source(chosen, &found.options.spec), chosen.id))
 }
 
-fn record(s: Setting, source: &str, found: Option<(&Search, usize)>) -> Result<Experiment> {
+struct Found<'a> {
+    search: &'a Search,
+    chosen: usize,
+    rolling: Option<&'a Rolling>,
+}
+
+fn record(s: Setting, source: &str, found: Option<Found>, openings: usize) -> Result<Experiment> {
+    let earlier = s.past.attempts;
     let program = compile_or_explain(source, &s.panel.schema())?;
     let options = JudgeOptions {
-        trials: s.earlier + found.map_or(1, |f| f.0.trials.len()),
-        history: found.map(|f| &f.0.history),
-        locked: found.map(|f| f.0.locked),
+        trials: earlier.saturating_add(found.as_ref().map_or(1, |f| f.search.trials.len())),
+        history: found.as_ref().map(|f| &f.search.history),
+        chosen: found.as_ref().map(|f| f.chosen),
+        rolling: found.as_ref().and_then(|f| f.rolling),
+        openings,
+        locked: found.as_ref().map(|f| f.search.locked),
         seed: s.seed,
         quick: false,
     };
@@ -149,24 +216,26 @@ fn record(s: Setting, source: &str, found: Option<(&Search, usize)>) -> Result<E
         judgement,
     };
     let hash = s.panel.hash();
-    let search = found.map(|(f, chosen)| SearchRecord {
-        options: f.options.clone(),
-        discarded: f.discarded,
-        trials: f.trials.clone(),
-        chosen,
+    let search = found.map(|f| SearchRecord {
+        options: f.search.options.clone(),
+        discarded: f.search.discarded,
+        trials: f.search.trials.clone(),
+        chosen: f.chosen,
     });
     let settings = search.as_ref().map(|r| (&r.options, r.chosen));
-    let identity = (ENGINE_VERSION, &hash, source, s.seed, s.earlier, settings);
+    let identity = (ENGINE_VERSION, &hash, source, s.seed, earlier, openings, settings);
     Ok(Experiment {
-        schema: 1,
+        schema: SCHEMA,
         id: digest(&identity)[..12].to_string(),
         created: s.created.into(),
         engine: ENGINE_VERSION.into(),
+        build: Some(Build::current()),
         name: program.ast.name.clone(),
         dataset: DatasetRecord {
             origin: s.origin.clone(),
             name: s.panel.name.clone(),
             hash,
+            market: market_key(s.origin, s.panel),
             assets: s.panel.assets.len(),
             notes: s.panel.notes.clone(),
             columns: s.panel.schema(),
@@ -174,7 +243,7 @@ fn record(s: Setting, source: &str, found: Option<(&Search, usize)>) -> Result<E
         source: source.into(),
         seed: s.seed,
         attempts: result.judgement.trials,
-        earlier: s.earlier,
+        earlier,
         search,
         result_hash: digest(&result),
         result,
@@ -182,7 +251,7 @@ fn record(s: Setting, source: &str, found: Option<(&Search, usize)>) -> Result<E
 }
 
 /// SHA-256 of a value written as JSON. Equal digests mean that every number is identical.
-fn digest(value: &impl Serialize) -> String {
+pub fn digest(value: &impl Serialize) -> String {
     hex(&Sha256::digest(serde_json::to_vec(value).expect("plain data")))
 }
 
@@ -195,20 +264,26 @@ pub struct Rerun {
 
 /// Repeat an experiment and compare every number.
 pub fn rerun(old: &Experiment, panel: &Panel) -> Result<Rerun> {
+    // The counts are those of the day it was made, whatever has been tried since.
+    let past = Past { attempts: old.earlier, opened: vec![] };
     let setting = Setting {
         panel,
         origin: &old.dataset.origin,
         seed: old.seed,
-        earlier: old.earlier,
+        past: &past,
         created: &old.created,
     };
+    let openings = old.result.judgement.openings;
     let new = match &old.search {
-        None => test(setting, &old.source)?,
+        None => record(setting, &old.source, None, openings)?,
         Some(s) => {
+            let rolling = nested::run(panel, &s.options)?;
             let found = run_search(panel, s.options.clone())?;
             // The judged attempt may have been any of the finalists.
             let choice = found.finalists().iter().position(|t| t.id == s.chosen);
-            finish_search(setting, &found, choice.unwrap_or(0))?
+            let (source, chosen) = finalist(&found, choice.unwrap_or(0))?;
+            let found = Found { search: &found, chosen, rolling: rolling.as_ref() };
+            record(setting, &source, Some(found), openings)?
         }
     };
     let mut reasons = vec![];
@@ -217,6 +292,8 @@ pub fn rerun(old: &Experiment, panel: &Panel) -> Result<Rerun> {
     }
     if new.engine != old.engine {
         reasons.push("The engine version has changed.");
+    } else if old.build.as_ref().is_some_and(|b| b.source != env!("EDGE_SOURCE")) {
+        reasons.push("The source code of the engine has changed.");
     }
     if new.result_hash != old.result_hash {
         reasons.push("The results differ.");
@@ -228,51 +305,48 @@ pub fn rerun(old: &Experiment, panel: &Panel) -> Result<Rerun> {
 pub fn read(json: &str) -> Result<Experiment> {
     let e: Experiment = serde_json::from_str(json)
         .map_err(|e| Error::new(format!("This is not an Edge experiment: {e}.")))?;
-    if e.schema != 1 {
+    if !(1..=SCHEMA).contains(&e.schema) {
         return Err(Error::new("This experiment comes from a newer version of Edge."));
     }
     if !valid_id(&e.id) {
         return Err(Error::new("This experiment has a damaged id."));
     }
+    check(&e)?;
     Ok(e)
+}
+
+/// A file can say anything. Reports, charts, and reruns rely on what is checked here.
+fn check(e: &Experiment) -> Result<()> {
+    const MOST: usize = 1_000_000_000;
+    let r = &e.result;
+    let range = &r.judgement.range;
+    let sizes = r.returns.len() == r.days.len()
+        && (range.start..=100_000).contains(&range.end)
+        && range.end - range.start == r.returns.len()
+        && (range.start + 60..range.end).contains(&range.locked);
+    let dates = r.days.windows(2).all(|w| w[0] < w[1])
+        && r.days.iter().all(|d| (-800_000..3_000_000).contains(d));
+    let counts = [e.attempts, e.earlier, r.judgement.trials].iter().all(|n| *n <= MOST)
+        && (1..=MOST).contains(&r.judgement.openings);
+    // An account cannot lose more than everything in a day.
+    let returns = r.returns.iter().all(|v| (-1.0..1e6).contains(v));
+    if !(sizes && dates && counts && returns && e.source.len() <= 100_000) {
+        return Err(Error::new("The results in this experiment are damaged."));
+    }
+    if let Some(s) = &e.search {
+        s.options.check()?;
+        let numbered = s.trials.iter().enumerate().all(|(i, t)| t.id == i);
+        if !numbered || s.chosen >= s.trials.len() || s.trials.len() > s.options.budget {
+            return Err(Error::new("The list of attempts in this experiment is damaged."));
+        }
+    }
+    if let Origin::Simulated { options } = &e.dataset.origin {
+        options.check()?;
+    }
+    Ok(())
 }
 
 /// Ids become file names, so nothing but the expected form is accepted.
 pub fn valid_id(id: &str) -> bool {
     id.len() == 12 && id.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
-}
-
-/// The parts of an experiment that matter for counting attempts.
-#[derive(Clone, Debug, Deserialize)]
-pub struct Attempt<'a> {
-    /// Fingerprint of the dataset.
-    pub hash: &'a str,
-    #[serde(borrow)]
-    pub source: std::borrow::Cow<'a, str>,
-    /// Number of strategies tried, for a search.
-    pub trials: Option<usize>,
-}
-
-impl<'a> From<&'a Experiment> for Attempt<'a> {
-    fn from(e: &'a Experiment) -> Attempt<'a> {
-        Attempt {
-            hash: &e.dataset.hash,
-            source: e.source.as_str().into(),
-            trials: e.search.as_ref().map(|s| s.trials.len()),
-        }
-    }
-}
-
-/// Attempts already made on a dataset. Each one makes the next result less convincing. Testing
-/// the same strategy twice is one attempt.
-pub fn attempts_on<'a>(
-    made: impl IntoIterator<Item = impl Into<Attempt<'a>>>,
-    hash: &str,
-) -> usize {
-    let mut seen = std::collections::HashSet::new();
-    made.into_iter()
-        .map(Into::into)
-        .filter(|a| a.hash == hash)
-        .map(|a| a.trials.unwrap_or_else(|| usize::from(seen.insert(a.source))))
-        .sum()
 }

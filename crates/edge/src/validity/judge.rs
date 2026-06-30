@@ -4,7 +4,8 @@ use serde::{Deserialize, Serialize};
 
 use super::leakage;
 use super::overfit::{Ability, History, Overfit, overfitting, superior_ability};
-use super::robustness::{Neighbour, Regimes, Timing, regimes, sensitivity, wrong_dates};
+use super::robustness::{Neighbour, Regimes, Timing, nearby_returns, regimes, wrong_dates};
+use super::rolling::Rolling;
 use super::sharpe::{Deflated, Track, deflated};
 use crate::backtest::{Backtest, Metrics, engine, measure, sharpe, simulate, targets};
 use crate::data::{Panel, date, quality};
@@ -47,6 +48,12 @@ pub struct JudgeOptions<'a> {
     pub trials: usize,
     /// Weekly returns of the attempts, when they were kept.
     pub history: Option<&'a History>,
+    /// Which of them is judged.
+    pub chosen: Option<usize>,
+    /// The search, repeated at earlier points in time.
+    pub rolling: Option<&'a Rolling>,
+    /// How many strategies the locked days have been opened for, including this one.
+    pub openings: usize,
     /// First locked day, as an index. Defaults to the last fifth of the data.
     pub locked: Option<usize>,
     pub seed: u32,
@@ -56,7 +63,16 @@ pub struct JudgeOptions<'a> {
 
 impl Default for JudgeOptions<'_> {
     fn default() -> Self {
-        JudgeOptions { trials: 1, history: None, locked: None, seed: 1, quick: false }
+        JudgeOptions {
+            trials: 1,
+            history: None,
+            chosen: None,
+            rolling: None,
+            openings: 1,
+            locked: None,
+            seed: 1,
+            quick: false,
+        }
     }
 }
 
@@ -92,11 +108,18 @@ pub struct Judgement {
     pub deflated: Deflated,
     pub overfit: Option<Overfit>,
     pub ability: Option<Ability>,
+    pub rolling: Option<Rolling>,
+    #[serde(default = "once")]
+    pub openings: usize,
     pub regimes: Regimes,
     pub neighbours: Vec<Neighbour>,
     pub timing: Option<Timing>,
     pub exposure: Option<Exposure>,
     pub costs: Vec<CostPoint>,
+}
+
+fn once() -> usize {
+    1
 }
 
 /// The last fifth of the data is locked.
@@ -236,7 +259,8 @@ pub fn judge(
 
     let history = options.history.filter(|h| h.len() >= 10);
     let overfit = history.map(|h| overfitting(h, 252.0 / 5.0));
-    let ability = history.map(|h| superior_ability(h, if quick { 200 } else { 400 }, seed));
+    let ability =
+        history.map(|h| superior_ability(h, options.chosen, if quick { 200 } else { 400 }, seed));
     checks.add(
         "selection",
         true,
@@ -263,14 +287,30 @@ pub fn judge(
             None => (Status::Skip, NEEDS_SEARCH.into()),
             Some(a) => (
                 grade(a.p < 0.05, a.p < 0.2),
-                format!("The superior predictive ability test gives p = {:.3}.", a.p),
+                match a.chosen {
+                    Some(own) => format!("The best attempt has p = {:.3} by the superior predictive ability test. This one has p = {own:.3}.", a.p),
+                    None => format!("The superior predictive ability test gives p = {:.3}.", a.p),
+                },
             ),
         },
     );
 
+    // A period that is opened again and again will please someone. With each strategy that has seen
+    // it, the next one has to be surer (Bonferroni's rule).
+    let openings = options.openings.max(1);
+    let needed = 1.0 - 0.2 / openings as f64;
     let kept = research.sharpe > 0.0
         && later.sharpe >= 0.4 * research.sharpe
-        && Track::of(late).confidence_above(0.0) >= 0.8;
+        && Track::of(late).confidence_above(0.0) >= needed;
+    let again = if openings > 1 {
+        format!(
+            " {} strategies have now been shown these years, so it needs {:.1}% confidence instead of 80%.",
+            thousands(openings),
+            needed * 100.0
+        )
+    } else {
+        String::new()
+    };
     checks.add(
         "locked",
         true,
@@ -279,7 +319,7 @@ pub fn judge(
         (
             grade(later.sharpe > 0.0 && kept, later.sharpe > 0.0),
             format!(
-                "From {}, Sharpe is {}, against {} before.",
+                "From {}, Sharpe is {}, against {} before.{again}",
                 date::format(panel.days[locked]),
                 two(later.sharpe),
                 two(research.sharpe)
@@ -310,7 +350,35 @@ pub fn judge(
         ),
     );
 
-    let near = if quick { vec![] } else { sensitivity(&program.ast, &panel, locked) };
+    let mut versions = if quick { vec![] } else { nearby_returns(&program.ast, &panel, locked) };
+    let near: Vec<Neighbour> = versions
+        .iter()
+        .map(|(change, r)| Neighbour { change: change.clone(), sharpe: sharpe(&r[start..]) })
+        .collect();
+    let rolling = options.rolling.cloned().or_else(|| {
+        if quick {
+            return None;
+        }
+        versions.insert(0, ("as written".into(), backtest.returns[..locked].to_vec()));
+        Rolling::choosing(&versions, &panel, start, locked)
+    });
+    checks.add(
+        "rolling",
+        true,
+        "Keeps working over time",
+        "Would the same way of choosing have worked at earlier points in time?",
+        match &rolling {
+            None => (Status::Skip, "There is too little data to repeat the choice in the past.".into()),
+            Some(r) => (
+                grade(r.sharpe > 0.0 && r.confidence >= 0.8, r.sharpe > 0.0),
+                format!(
+                    "{} was repeated at {} earlier dates. In the years after each choice, Sharpe is {}, which is above zero with {} confidence.",
+                    if r.searched { "The whole search" } else { "The choice of settings" },
+                    r.folds.len(), two(r.sharpe), percent(r.confidence)
+                ),
+            ),
+        },
+    );
     checks.add(
         "settings",
         false,
@@ -363,12 +431,15 @@ pub fn judge(
     );
 
     let failures = panel.delisted.iter().filter(|d| **d >= 0).count();
+    let hindsight = quality::survivorship(&panel);
     checks.add(
         "survivorship",
-        false,
+        // No test on the prices can undo a list that was chosen with hindsight. The locked years
+        // are too good as well. A clear sign of it is therefore enough to withhold approval.
+        hindsight.is_some(),
         "Includes the failures",
         "Does the dataset contain assets that later disappeared?",
-        match quality::survivorship(&panel) {
+        match hindsight {
             Some(warning) => (Status::Warn, warning),
             None if failures > 0 => (
                 Status::Pass,
@@ -417,6 +488,8 @@ pub fn judge(
         deflated: luck,
         overfit,
         ability,
+        rolling,
+        openings,
         regimes: parts,
         neighbours: near,
         timing,

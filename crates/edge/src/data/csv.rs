@@ -91,6 +91,19 @@ fn standard(name: &str) -> String {
     .to_string()
 }
 
+/// An asset whose prices end this many days before the data does has stopped trading.
+const ENDED: i32 = 60;
+
+/// A file has no other way to say that a company failed. Without this, a position in one would
+/// stay open for ever at its last price.
+fn mark_ended(inputs: &mut [AssetInput]) {
+    let last = |a: &AssetInput| a.rows.iter().map(|r| r.0).max();
+    let end = inputs.iter().filter_map(last).max().unwrap_or(0);
+    for a in inputs {
+        a.delisted = last(a).filter(|day| end - day > ENDED);
+    }
+}
+
 pub fn import(text: &str, name: &str) -> Result<Dataset> {
     let rows = parse(text);
     if rows.len() < 3 {
@@ -110,9 +123,10 @@ pub fn import(text: &str, name: &str) -> Result<Dataset> {
 
 fn read_wide(rows: &[Vec<String>], date_at: usize, name: &str) -> Result<Dataset> {
     let mut days = vec![];
+    let mut seen = HashSet::new();
     for (i, row) in rows[1..].iter().enumerate() {
         let day = read_day(row.get(date_at).map_or("", String::as_str), i + 2)?;
-        if days.contains(&day) {
+        if !seen.insert(day) {
             return Err(problem(i + 2, "this date appears twice."));
         }
         days.push(day);
@@ -133,6 +147,7 @@ fn read_wide(rows: &[Vec<String>], date_at: usize, name: &str) -> Result<Dataset
             inputs.push(AssetInput::new(symbol, symbol, Class::Other, observed));
         }
     }
+    mark_ended(&mut inputs);
     build(inputs, Options::new(name, Source::Import, &[("close", Unit::Price)]))
 }
 
@@ -224,12 +239,18 @@ fn read_long(
         }
     }
     // Late values enter the panel on the day they became known, not on the day they describe.
+    if !published.is_empty() {
+        inputs.iter_mut().for_each(|i| i.rows.sort_by_key(|r| r.0));
+    }
     for ((a, k), store) in &published {
-        for (day, numbers) in &mut inputs[*a].rows {
-            numbers[*k] = store.latest(*day).unwrap_or(f64::NAN);
+        let rows = &mut inputs[*a].rows;
+        let days: Vec<i32> = rows.iter().map(|r| r.0).collect();
+        for ((_, numbers), value) in rows.iter_mut().zip(store.latest_on(&days)) {
+            numbers[*k] = value.unwrap_or(f64::NAN);
         }
     }
     inputs.retain(|i| !i.rows.is_empty());
+    mark_ended(&mut inputs);
     let columns: Vec<(&str, Unit)> = values.iter().map(|(_, h)| (*h, unit_of(h))).collect();
     build(inputs, Options::new(name, Source::Import, &columns))
 }

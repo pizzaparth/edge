@@ -124,11 +124,21 @@ pub fn overfitting(trials: &History, per_year: f64) -> Overfit {
 pub struct Ability {
     pub statistic: f64,
     pub p: f64,
+    /// The same question for the attempt that was chosen, which is often not the best one. Every
+    /// attempt is assumed to have no skill, however bad it looks, so this is the stricter of the
+    /// two (White's reality check, with each attempt measured in its own standard errors).
+    #[serde(default)]
+    pub chosen: Option<f64>,
 }
 
 /// Hansen's test for superior predictive ability. Asks whether the best attempt beats zero once
 /// the number of attempts, and the links between them, are taken into account.
-pub fn superior_ability(trials: &History, samples: usize, seed: u32) -> Ability {
+pub fn superior_ability(
+    trials: &History,
+    chosen: Option<usize>,
+    samples: usize,
+    seed: u32,
+) -> Ability {
     const BLOCK: f64 = 4.0;
     let (count, length) = (trials.len(), trials.length);
     let n = length as f64;
@@ -152,6 +162,8 @@ pub fn superior_ability(trials: &History, samples: usize, seed: u32) -> Ability 
     let limit = (2.0 * ln(ln(n))).sqrt();
     let mut statistic = 0.0;
     let mut highest = vec![0.0; samples];
+    let mut plain = vec![0.0; samples];
+    let mut mine = None;
     for (i, row) in boot.chunks_exact(samples).enumerate() {
         let sd = (row.iter().fold(0.0, |s, v| s + v * v) / samples as f64).sqrt();
         if sd.is_nan() || sd <= 1e-15 {
@@ -159,14 +171,22 @@ pub fn superior_ability(trials: &History, samples: usize, seed: u32) -> Ability 
         }
         let z = mean[i] / sd;
         statistic = f64::max(statistic, z);
+        if chosen == Some(i) {
+            mine = Some(z);
+        }
         // Clearly bad attempts keep their negative mean, so adding them does not weaken the test.
         let centre = if z < -limit { z } else { 0.0 };
-        for (h, v) in highest.iter_mut().zip(row) {
+        for ((h, p), v) in highest.iter_mut().zip(&mut plain).zip(row) {
             *h = f64::max(*h, v / sd + centre);
+            *p = f64::max(*p, v / sd);
         }
     }
-    let above = highest.iter().filter(|h| **h >= statistic).count();
-    Ability { statistic, p: (above + 1) as f64 / (samples + 1) as f64 }
+    let share = |luck: &[f64], z: f64| {
+        (luck.iter().filter(|h| **h >= z).count() + 1) as f64 / (samples + 1) as f64
+    };
+    // An attempt that never moved has no statistic, and no skill either.
+    let chosen = chosen.map(|_| mine.map_or(1.0, |z| share(&plain, z)));
+    Ability { statistic, p: share(&highest, statistic), chosen }
 }
 
 /// Average correlation between pairs of attempts. Large sets use a sample of pairs.
