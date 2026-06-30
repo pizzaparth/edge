@@ -72,3 +72,39 @@ test('a picture replaces the dice when there is no WebGL', async ({ page }) => {
   await expect(page.locator('.stage img')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
+
+test('the wheel glides, and stops for people who want less motion', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'Phones have no wheel');
+  const travel = async () => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.mouse.move(300, 300);
+    // Count the different positions on the way.
+    const seen = page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const places = new Set<number>();
+          const end = performance.now() + 1500;
+          const look = () => {
+            places.add(Math.round(scrollY));
+            if (performance.now() < end) requestAnimationFrame(look);
+            else resolve(places.size);
+          };
+          look();
+        }),
+    );
+    await page.mouse.wheel(0, 600);
+    const places = await seen;
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(550);
+    return places;
+  };
+  expect(await travel()).toBeGreaterThan(10);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await travel()).toBeLessThan(5);
+
+  // The link to the playground arrives there.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Try your own' }).click();
+  await expect(page.locator('#playground')).toBeInViewport({ ratio: 0.2, timeout: 5000 });
+});

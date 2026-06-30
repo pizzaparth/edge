@@ -1,16 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { fixed, whole } from '../format.ts';
 import speed from '../results/speed.json';
 import { Logo } from '../shared/Logo.tsx';
 import lab from './lab.webp';
 import { Playground } from './Playground.tsx';
 import { Story } from './Story.tsx';
+import { glide } from './scroll.ts';
 
 const REPO = 'https://github.com/pizzaparth/edge';
 const COMMAND = `git clone ${REPO} && cd edge && make setup lab`;
 
 export function Landing() {
   const [copied, setCopied] = useState(false);
+  useEffect(glide, []);
   const copy = () =>
     navigator.clipboard.writeText(COMMAND).then(
       () => {
