@@ -2,22 +2,22 @@
   "machine": "macos aarch64",
   "macro": {
     "compile": 0.002,
-    "eventBacktest": 0.694,
-    "fastSimulator": 0.249,
+    "eventBacktest": 0.699,
+    "fastSimulator": 0.251,
     "panel": {
       "assets": 20,
       "days": 7165
     },
-    "referee": 53.741,
-    "signal": 0.709,
-    "sizing": 0.287
+    "referee": 54.414,
+    "signal": 0.763,
+    "sizing": 0.297
   },
   "search": {
-    "seconds": 1.37,
+    "seconds": 1.4,
     "strategies": 1000
   },
   "stocks": {
-    "arithmetic": 4.739,
+    "arithmetic": 4.741,
     "panel": {
       "assets": 300,
       "days": 3023

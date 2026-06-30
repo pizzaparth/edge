@@ -200,7 +200,7 @@ export interface Outcome {
   to: string;
   research: Metrics;
   later: Metrics;
-  deflated: { probability: number; hurdle: number; observed: number };
+  deflated: { probability: number; hurdle: number; observed: number; independent?: number };
   overfit: { probability: number; loss: number; slope: number; points: [number, number][] } | null;
   ability: { statistic: number; p: number; chosen: number | null } | null;
   /** The choice repeated at earlier dates. Missing in older experiments. */

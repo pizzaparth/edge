@@ -10,7 +10,7 @@ use edge::lab::experiment::{Origin, Setting, finish_search};
 use edge::lab::ledger::Past;
 use edge::lang::compile_or_explain;
 use edge::math::special::normal_inv;
-use edge::validity::sharpe::{Track, deflated};
+use edge::validity::sharpe::{Track, deflated_by, effective_trials};
 use serde_json::{Value, json};
 
 use crate::{macro_panel, round};
@@ -36,6 +36,7 @@ pub fn run() -> Value {
         SearchOptions { budget: BUDGET, population: 100, seed: 2026, ..Default::default() };
     let found = search(&panel, options).expect("enough data");
     let (locked, days) = (found.locked, panel.days.len());
+    let independent = effective_trials(&found.history);
     let rows: Vec<Row> = found
         .trials
         .iter()
@@ -50,7 +51,7 @@ pub fn run() -> Value {
                 sharpe(&r.gross[FIRST..locked]) > 0.0,
                 sharpe(early) > 0.0,
                 trial.train > 0.0 && trial.validation > 0.0,
-                deflated(early, found.trials.len()).probability >= 0.95,
+                deflated_by(early, independent).probability >= 0.95,
                 sharpe(&r.net[locked..]) > 0.0,
             ];
             Row {
@@ -101,6 +102,7 @@ pub fn run() -> Value {
             "later": round(j.later.sharpe, 2),
             "growth": growth,
         },
+        "independent": round(independent, 0),
         "hurdle": round(j.deflated.hurdle, 3),
         // The ratio that beats luck with 95% confidence, for returns with a normal shape.
         "needed": round(j.deflated.hurdle + normal_inv(0.95) / years.sqrt(), 3),

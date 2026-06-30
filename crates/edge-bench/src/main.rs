@@ -61,6 +61,27 @@ fn parallel<T: Send>(count: u32, job: impl Fn(u32) -> T + Sync) -> Vec<T> {
     done.into_iter().map(|d| d.1).collect()
 }
 
+/// The few numbers of the family study that the landing page shows.
+fn evidence() -> Value {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../bench/results/families.json");
+    let text = fs::read_to_string(path).expect("run \"families\" first");
+    let study: Value = serde_json::from_str(&text).expect("valid results");
+    let honest = || {
+        let all = study["families"].as_array().into_iter().flatten();
+        all.filter(|f| f["honest"] == true).map(|f| &f["rows"][0])
+    };
+    let markets = |row: &Value| row["markets"].as_f64().unwrap_or(0.0);
+    let count = |key: &str| -> f64 {
+        honest().map(|r| r[key]["share"].as_f64().unwrap_or(0.0) * markets(r)).sum()
+    };
+    serde_json::json!({
+        "families": honest().count(),
+        "markets": honest().map(markets).sum::<f64>().round() as u64,
+        "naive": count("naive").round() as u64,
+        "survives": count("survives").round() as u64,
+    })
+}
+
 fn main() {
     let only: Vec<String> = std::env::args().skip(1).collect();
     let wanted = |name: &str| only.is_empty() || only.iter().any(|o| o == name);
@@ -69,6 +90,9 @@ fn main() {
     }
     if wanted("families") {
         write("families.json", &calibration::families(None), true);
+    }
+    if wanted("families") || wanted("evidence") {
+        write("evidence.json", &evidence(), true);
     }
     if only.iter().any(|o| o == "pilot") {
         println!("{:#}", calibration::families(Some(50)));

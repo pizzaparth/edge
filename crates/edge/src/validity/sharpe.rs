@@ -63,14 +63,18 @@ pub struct Deflated {
     pub hurdle: f64,
     /// Yearly Sharpe ratio observed.
     pub observed: f64,
+    /// Number of attempts that luck is given, after allowing for related ones. Missing in older
+    /// files.
+    #[serde(default)]
+    pub independent: f64,
 }
 
 /// Deflated Sharpe ratio. The attempts are assumed to have no skill, so their ratios vary by
 /// `1 / n` around zero.
 ///
 /// `trials` is the raw number of attempts. Related attempts are worth less than separate ones, so
-/// this asks for too much rather than too little. `edge-bench` measures it against the
-/// alternatives, and `docs/VALIDATION.md` explains the choice.
+/// this asks for too much rather than too little. Where the returns of the attempts are known, the
+/// verdict uses `effective_trials` instead. `docs/VALIDATION.md` explains the choice.
 pub fn deflated(returns: &[f64], trials: usize) -> Deflated {
     deflated_by(returns, trials as f64)
 }
@@ -84,12 +88,13 @@ pub fn deflated_by(returns: &[f64], trials: f64) -> Deflated {
         probability: if track.ratio == 0.0 { 0.0 } else { track.confidence_above(benchmark) },
         hurdle: benchmark * year,
         observed: track.ratio * year,
+        independent: trials,
     }
 }
 
 /// Number of independent attempts behind a set of related ones. A hundred copies of one strategy
-/// are one attempt. The verdict does not use this. The validation study compares it with the rule
-/// that the verdict does use.
+/// are one attempt. This assumes that all pairs are related to the same degree, which is the
+/// average one.
 pub fn effective_trials(history: &History) -> f64 {
     let shared = f64::max(0.0, average_correlation(history));
     f64::max(1.0, shared + (1.0 - shared) * history.len() as f64)

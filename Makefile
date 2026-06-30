@@ -35,7 +35,7 @@ test-browser:  ## test the website in a real browser
 
 bench:         ## regenerate every published number
 	cargo run --release --quiet -p edge-bench
-	cp bench/results/*.json web/src/results/
+	cd bench/results && cp calibration.json evidence.json showcase.json speed.json ../../web/src/results/
 
 clean:
 	rm -rf target web/dist

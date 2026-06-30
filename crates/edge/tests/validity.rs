@@ -303,3 +303,32 @@ fn a_list_of_survivors_is_never_approved() {
     assert_eq!(j.verdict, Verdict::Inconclusive, "{}", j.summary);
     assert!(j.summary.contains("includes the failures"), "{}", j.summary);
 }
+
+/// Copies of one strategy are one attempt, and separate strategies are many.
+#[test]
+fn related_attempts_count_for_less() {
+    use edge::validity::sharpe::effective_trials;
+    let mut rng = Random::new(8);
+    let one = noise(&mut rng, 600, 0.0);
+    let copies = history((0..50).map(|_| one.clone()));
+    let separate = history((0..50).map(|_| noise(&mut rng, 600, 0.0)));
+    assert!(effective_trials(&copies) < 1.01);
+    assert!(effective_trials(&separate) > 48.0);
+
+    let p = market(6, 20, 8.0);
+    let judged = |h: &History| {
+        // 70 earlier attempts are only a number, so they count in full.
+        let options =
+            JudgeOptions { trials: 120, history: Some(h), quick: true, ..Default::default() };
+        judge(&program(MOMENTUM), &p, &options).unwrap().0
+    };
+    let j = judged(&copies);
+    assert!((j.deflated.independent - 71.0).abs() < 0.01 && j.trials == 120);
+    let luck = j.checks.iter().find(|c| c.id == "luck").unwrap();
+    assert!(
+        luck.finding.contains("The 120 attempts are related, and count as 71."),
+        "{}",
+        luck.finding
+    );
+    assert!(judged(&separate).deflated.hurdle > j.deflated.hurdle);
+}

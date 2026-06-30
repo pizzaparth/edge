@@ -6,7 +6,7 @@ use super::leakage;
 use super::overfit::{Ability, History, Overfit, overfitting, superior_ability};
 use super::robustness::{Neighbour, Regimes, Timing, nearby_returns, regimes, wrong_dates};
 use super::rolling::Rolling;
-use super::sharpe::{Deflated, Track, deflated};
+use super::sharpe::{Deflated, Track, deflated_by, effective_trials};
 use crate::backtest::{Backtest, Metrics, engine, measure, sharpe, simulate, targets};
 use crate::data::{Panel, date, quality};
 use crate::lang::{Program, Spec};
@@ -237,7 +237,12 @@ pub fn judge(
         ),
     );
 
-    let luck = deflated(early, trials);
+    // Attempts from earlier experiments left only their number, so they all count in full.
+    let independent = match options.history.filter(|h| h.len() >= 10) {
+        Some(h) => trials.saturating_sub(h.len()) as f64 + effective_trials(h),
+        None => trials as f64,
+    };
+    let luck = deflated_by(early, independent);
     let sure = percent(luck.probability);
     checks.add(
         "luck",
@@ -247,9 +252,15 @@ pub fn judge(
         (
             grade(luck.probability >= 0.95, luck.probability >= 0.8),
             if trials > 1 {
+                let count = independent.round() as usize;
+                let related = if count < trials {
+                    format!("The {} attempts are related, and count as {}. ", thousands(trials), thousands(count))
+                } else {
+                    String::new()
+                };
                 format!(
-                    "The best of {} random strategies would reach a Sharpe near {}. This one has {}, which beats luck with {sure} confidence.",
-                    thousands(trials), two(luck.hurdle), two(luck.observed)
+                    "{related}The best of {} random strategies would reach a Sharpe near {}. This one has {}, which beats luck with {sure} confidence.",
+                    thousands(count), two(luck.hurdle), two(luck.observed)
                 )
             } else {
                 format!("With a single attempt, a Sharpe of {} beats zero with {sure} confidence.", two(luck.observed))

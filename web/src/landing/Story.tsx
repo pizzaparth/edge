@@ -1,6 +1,7 @@
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { fixed, whole } from '../format.ts';
 import calibration from '../results/calibration.json';
+import evidence from '../results/evidence.json';
 import data from '../results/showcase.json';
 import type { Dice } from './dice/scene.ts';
 import still from './dice.webp';
@@ -177,7 +178,9 @@ export function Story() {
       ))}
       <p className="after">
         Edge is strict, not blind. Hide a strong pattern in a market, and it finds it{' '}
-        {Math.round(strong.survives.share * 100)}% of the time.
+        {Math.round(strong.survives.share * 100)}% of the time. On {whole(evidence.markets)} more
+        markets with nothing to find, made in {evidence.families} other ways, it was fooled{' '}
+        {evidence.survives === 1 ? 'once' : `${whole(evidence.survives)} times`}.
       </p>
     </section>
   );
