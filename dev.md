@@ -77,7 +77,8 @@ All three call the same engine. There is no server, account, or telemetry.
 | Reference values | Python scientific stack, committed as JSON | Needed only to regenerate the fixtures |
 | Lint | Clippy, rustfmt, Biome, `tsc` | Run locally and in CI |
 | CI | GitHub Actions | Checks both languages on each push |
-| Hosting | Any static host | `vercel.json` is included |
+| Hosting | Vercel, or any static host | `vercel.json` sets the build, caching, and a strict content security policy. Browser tests run with the same headers. |
+| Releases | A `v*` tag, built by GitHub Actions | One archive for each system, with the command line, the lab, and an example |
 
 ### Same bits everywhere
 
@@ -345,6 +346,8 @@ Exit test: search, judge, save, reload, and rerun all work in one browser sessio
 
 - [x] Browser tests
 - [x] README with results
+- [x] Packages for Linux, macOS, and Windows, tested before they are published
+- [x] Ready for Vercel
 - [x] Every box above reviewed
 
 ## Log
@@ -364,3 +367,4 @@ Notes on decisions and problems, newest last.
 - Two designs for the website were rejected. The first explained too much. The second, dark with gold accents, could have belonged to any product. The third starts from the subject instead.
 - The playground no longer shows the locked years while a number is dragged. That would have let people tune against them.
 - Browser tests found that software rendering blocked the page for five seconds. The page now shows a picture when there is no graphics card, and lowers the detail when frames are slow.
+- A released program looked for the lab at a path on the computer that built it. It now looks in its own folder first.

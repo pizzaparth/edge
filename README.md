@@ -40,6 +40,15 @@ A standard significance test, applied to each one alone, would have approved 851
 
 ## Run it
 
+Download the archive for your system from the [latest release](https://github.com/pizzaparth/edge/releases/latest), unpack it, and run `edge lab` from its folder. It needs nothing else. On macOS, this avoids the warning about unsigned programs:
+
+```sh
+curl -L https://github.com/pizzaparth/edge/releases/latest/download/edge-macos-arm64.tar.gz | tar xz
+./edge/edge lab
+```
+
+### From the source
+
 You need Rust and Node.js 22 or newer.
 
 ```sh
@@ -48,6 +57,10 @@ make setup lab
 ```
 
 This opens the lab on http://localhost:4310 and keeps experiments as files in `runs/`. The same lab also works as a static website, with experiments kept in the browser.
+
+### On Vercel
+
+Import the repository and deploy. `vercel.json` holds every setting, so keep the root directory and the presets as they are. There are no environment variables and no functions. The engine is already compiled in the repository, so Vercel does not need Rust.
 
 The command line does everything the lab does:
 

@@ -1,0 +1,9 @@
+# The site needs only web/ and data/. The engine is already compiled in web/src/engine.
+/.scratch
+/bench
+/crates
+/docs
+/examples
+/runs
+/scripts
+/target
